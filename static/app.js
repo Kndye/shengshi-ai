@@ -955,6 +955,7 @@ async function checkHealth(){
   try{
     const response=await fetch('/api/health',{signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error();
     const health=await response.json();tasks=health.tasks;
+    if(health.version) $('appVersion').textContent='v'+health.version;
     const available=health.tasks.filter(task=>task.implemented!==false).length,pending=health.tasks.length-available;
     $('systemStatus').innerHTML='<i></i>';$('systemStatus').append(document.createTextNode(`本地运行 · ${health.ready_count}/${available} 就绪${pending?` · ${pending} 项待开放`:''}`));$('systemStatus').classList.remove('failed');
     drawTaskCards();updateInferButton();
