@@ -9,12 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class AppSmokeTest(unittest.TestCase):
+class WorkshopChecks:
+    """Use the same real text training exercise with either installation path."""
+    temp_parent = None
+
     @classmethod
     def setUpClass(cls):
-        if not (ROOT / ".local/resources.ok").is_file():
-            raise RuntimeError("Run setup.cmd first.")
-        work = tempfile.TemporaryDirectory(prefix="smoke-", dir=ROOT / ".local")
+        work = tempfile.TemporaryDirectory(prefix="smoke-", dir=cls.temp_parent)
         cls.addClassCleanup(work.cleanup)
         os.environ["ZHIJUE_DATA_DIR"] = work.name
         sys.path.insert(0, str(ROOT))
@@ -29,6 +30,34 @@ class AppSmokeTest(unittest.TestCase):
     def check_json(self, response):
         self.assertEqual(response.status_code, 200, response.text[:300])
         return response.json()
+
+    def test_workshop(self):
+        url = "/api/workshop/datasets"
+        project = self.check_json(self.client.post(url, data={"name": "smoke", "kind": "sentiment"}))
+        base = url + "/" + project["id"]
+        for label, adjectives in [("喜欢", ["好看", "开心", "精彩", "满意", "有趣", "棒极了"]),
+                                  ("失望", ["难看", "无聊", "糟糕", "无趣", "乏味", "太差了"])]:
+            for adj in adjectives:
+                self.check_json(self.client.post(
+                    base + "/samples", data={"label": label, "text": label + "这部电影，" + adj}))
+        model = self.check_json(self.client.post(base + "/train", data={
+            "epochs": 30, "text_backbone": "tfidf", "batch_size": 4, "validation_split": .2}))
+        for sentence in ("我很喜欢这部电影", "看了有点失望"):
+            result = self.check_json(self.client.post(
+                "/api/workshop/models/" + model["id"] + "/evaluate", data={"text": sentence}))
+            self.assertIn(result["label"], ["喜欢", "失望"])
+            self.assertEqual(len(result["predictions"]), 2)
+            self.assertAlmostEqual(sum(p["score"] for p in result["predictions"]), 1, places=3)
+            print("Test prediction:", sentence, "->", result["label"], flush=True)
+
+
+class AppSmokeTest(WorkshopChecks, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not (ROOT / ".local/resources.ok").is_file():
+            raise RuntimeError("Run setup.cmd first.")
+        cls.temp_parent = ROOT / ".local"
+        super().setUpClass()
 
     def test_catalog(self):
         health = self.check_json(self.client.get("/api/health"))
@@ -52,25 +81,6 @@ class AppSmokeTest(unittest.TestCase):
         result = self.check_json(self.client.post(
             "/api/infer", data={"task": "digits"}, files={"image": ("digit.jpg", data, "image/jpeg")}))
         self.assertEqual(result["predictions"][0]["label"], "7")
-
-    def test_workshop(self):
-        url = "/api/workshop/datasets"
-        project = self.check_json(self.client.post(url, data={"name": "smoke", "kind": "sentiment"}))
-        base = url + "/" + project["id"]
-        for label, adjectives in [("喜欢", ["好看", "开心", "精彩", "满意", "有趣", "棒极了"]),
-                                  ("失望", ["难看", "无聊", "糟糕", "无趣", "乏味", "太差了"])]:
-            for adj in adjectives:
-                self.check_json(self.client.post(
-                    base + "/samples", data={"label": label, "text": label + "这部电影，" + adj}))
-        model = self.check_json(self.client.post(base + "/train", data={
-            "epochs": 30, "text_backbone": "tfidf", "batch_size": 4, "validation_split": .2}))
-        for sentence in ("我很喜欢这部电影", "看了有点失望"):
-            result = self.check_json(self.client.post(
-                "/api/workshop/models/" + model["id"] + "/evaluate", data={"text": sentence}))
-            self.assertIn(result["label"], ["喜欢", "失望"])
-            self.assertEqual(len(result["predictions"]), 2)
-            self.assertAlmostEqual(sum(p["score"] for p in result["predictions"]), 1, places=3)
-            print("Test prediction:", sentence, "->", result["label"], flush=True)
 
 
 if __name__ == "__main__":

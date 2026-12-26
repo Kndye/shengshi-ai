@@ -15,12 +15,14 @@ GROUPS = ("assets/", "checkpoints/", "static/courses/", "static/samples/",
 CHUNK = 1024 * 1024
 TRIAL_MANIFEST = "trial-manifest.json"
 TRIAL_FILES = {"dev.cmd", "setup.cmd", "launch.py", "scripts/bootstrap.py",
-               "scripts/preview.py", "tests/smoke.py", "THIRD_PARTY.md"}
+               "scripts/preview.py", "tests/smoke.py", "THIRD_PARTY.md",
+               "requirements-local.txt", "docs/local-install.md", "tests/local_trial.py"}
+OPTIONAL_FILES = {"requirements-images.txt", "docs/image-lab.md"}
 
 
 def trial_path(name):
     # Permit only website source. Do not wildcard whole directories or configs.
-    return name in TRIAL_FILES or bool(re.fullmatch(
+    return name in TRIAL_FILES or name in OPTIONAL_FILES or bool(re.fullmatch(
         r"app/[A-Za-z_][A-Za-z0-9_]*\.py|static/favicon\.svg|"
         r"static/[A-Za-z0-9_-]+\.(?:js|css|html)|"
         r"static/lessons/(?:[A-Za-z0-9_-]+\.(?:js|css)|L[0-9]+\.json)", name))
