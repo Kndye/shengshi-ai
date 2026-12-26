@@ -1,0 +1,188 @@
+"""Offline checks with temporary Git history and synthetic, non-runnable resources."""
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import bootstrap
+import package_trial
+
+
+def put(root, name, data):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+class TrialTest(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory(prefix="省实 试运行 ")
+        self.addCleanup(work.cleanup)
+        self.home = Path(work.name).resolve()
+        self.repo = self.home / "开发 副本"
+        self.repo.mkdir()
+        self.git("init", "-q")
+        for name in bootstrap.TRIAL_FILES | {"scripts/package_trial.py"}:
+            put(self.repo, name, (ROOT / name).read_bytes())
+        for name in ("app/main.py", "static/index.html", "static/app.js",
+                     "static/lessons/L01.json", "static/lessons/L24.js"):
+            put(self.repo, name, b"committed")
+        # Even if accidentally committed, these must not enter the ZIP.
+        for name in (".env", ".local/data", "data/test.db", "app/private.key",
+                     "static/config.local.js", "static/lessons/settings.json",
+                     "static/samples/photo.jpg", "static/vendor/tool.js",
+                     "checkpoints/local.gguf", "知觉AI业务数据/project.json"):
+            put(self.repo, name, b"excluded")
+        self.git("add", "-f", ".")
+        self.git("-c", "user.name=Trial Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgSign=false", "commit", "-qm", "fixture", "--no-verify")
+        self.output = self.home / "源码 补丁.zip"
+        package_trial.build(self.repo, self.output)
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
+
+    def test_reproducible_committed_source_only(self):
+        put(self.repo, "static/app.js", b"staged edit")
+        self.git("add", "static/app.js")
+        put(self.repo, "app/main.py", b"uncommitted edit")
+        put(self.repo, "static/extra.js", b"untracked")
+        second = self.home / "第二次.zip"
+        package_trial.build(self.repo, second)
+        self.assertEqual(self.output.read_bytes(), second.read_bytes())
+        with self.assertRaises(FileExistsError):
+            package_trial.build(self.repo, second)
+        with zipfile.ZipFile(second) as bundle:
+            metadata = json.loads(bundle.read(bootstrap.TRIAL_MANIFEST))
+            self.assertEqual(metadata["commit"], self.git("rev-parse", "HEAD"))
+            resources = metadata["external_resources"]
+            self.assertEqual(resources["version"], "v1.86.43")
+            self.assertEqual(resources["manifest_sha256"], bootstrap.PIN)
+            self.assertEqual(resources["groups"], list(bootstrap.GROUPS))
+            self.assertIn("scripts/preview.py", bundle.namelist())
+            expected = bootstrap.TRIAL_FILES | {"app/main.py", "static/index.html",
+                        "static/app.js", "static/lessons/L01.json", "static/lessons/L24.js"}
+            self.assertEqual(set(metadata["files"]), expected)
+            self.assertEqual(set(bundle.namelist()), expected | {bootstrap.TRIAL_MANIFEST})
+            for name, checksum in metadata["files"].items():
+                data = bundle.read(name)
+                self.assertEqual(hashlib.sha256(data).hexdigest(), checksum)
+                if name.endswith(".cmd"):
+                    self.assertIn(b"\r\n", data)
+            self.assertEqual(bundle.read("app/main.py"), b"committed")
+            self.assertEqual(bundle.read("static/app.js"), b"committed")
+
+    def prepare_trial(self):
+        self.kit = self.home / "试运行 补丁"
+        with zipfile.ZipFile(self.output) as bundle:
+            bundle.extractall(self.kit)
+        self.enter_patch("ROOT", self.kit)
+        self.original = self.home / "原包 不修改"
+        self.resources = {"runtime/python.exe", "static/samples/digit.jpg",
+                          "static/courses/lesson-01/test.png", "assets/example.xml",
+                          "static/vendor/example.js", "checkpoints/example.onnx"}
+        manifest = {}
+        for name in self.resources | {"app/main.py", ".local/test", "data/example.db"}:
+            data = ("synthetic " + name).encode()
+            put(self.original, name, data)
+            manifest[name] = hashlib.sha256(data).hexdigest()
+        raw = json.dumps({"files": manifest}).encode()
+        put(self.original, "manifest.json", raw)
+        self.target = self.home / "课堂 试用"
+        # The real pin must reject this synthetic fixture before testing copy logic.
+        with self.assertRaisesRegex(SystemExit, "manifest"):
+            bootstrap.install_trial(self.original, self.target)
+        self.assertFalse(self.target.exists())
+        self.enter_patch("PIN", hashlib.sha256(raw).hexdigest())
+
+    def enter_patch(self, name, value):
+        override = patch.object(bootstrap, name, value)
+        override.start()
+        self.addCleanup(override.stop)
+
+    def original_zip(self, skip=None):
+        path = self.home / "外部 资源.zip"
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for name, data in self.read_files(self.original).items():
+                if name != skip:
+                    bundle.writestr("知觉AI便携版/" + name, data)
+        return path
+
+    def test_two_clean_installations(self):
+        self.prepare_trial()
+        put(self.kit, "app/extra.py", b"unlisted")
+        put(self.original, "checkpoints/personal.onnx", b"unlisted")
+        original = self.read_files(self.original)
+        self.target.mkdir()
+        second = self.home / "空 目录二"
+        for source, target in ((self.original, self.target), (self.original_zip(), second)):
+            with patch.object(sys, "argv", ["bootstrap.py", str(source), str(target)]):
+                bootstrap.main()
+        self.assertEqual(self.read_files(self.original), original)
+        installed = self.read_files(self.target)
+        self.assertEqual(installed, self.read_files(second))
+        with zipfile.ZipFile(self.output) as bundle:
+            expected = set(bundle.namelist()) | self.resources | {".local/resources.ok"}
+        self.assertEqual(set(installed), expected)
+        self.assertEqual(installed["app/main.py"], b"committed")
+        self.assertEqual(installed[".local/resources.ok"].decode().strip(), bootstrap.PIN)
+        for path in (self.target, self.original, self.original / "nested", self.kit / "nested"):
+            with self.assertRaises(SystemExit):
+                bootstrap.install_trial(self.original, path)
+        self.assertEqual(self.read_files(self.target), installed)
+
+    @staticmethod
+    def read_files(folder):
+        return {p.relative_to(folder).as_posix(): p.read_bytes()
+                for p in folder.rglob("*") if p.is_file()}
+
+    def test_original_checkout_import_keeps_local_edits(self):
+        self.prepare_trial()
+        arguments = ["bootstrap.py", str(self.original)]
+        with patch.object(sys, "argv", arguments):
+            with self.assertRaisesRegex(SystemExit, "separate empty"):
+                bootstrap.main()
+            self.enter_patch("ROOT", self.repo)
+            bootstrap.main()
+            bootstrap.main()
+            resource = self.repo / "static/samples/digit.jpg"
+            resource.write_bytes(b"edited")
+            with self.assertRaisesRegex(SystemExit, "Local file differs"):
+                bootstrap.main()
+            self.assertEqual(resource.read_bytes(), b"edited")
+            self.assertFalse((self.repo / ".local/resources.ok").exists())
+
+    def test_incomplete_zip_identifies_missing_resource(self):
+        self.prepare_trial()
+        incomplete = self.original_zip(skip="static/samples/digit.jpg")
+        with self.assertRaisesRegex(KeyError, "static/samples/digit.jpg"):
+            bootstrap.install_trial(incomplete, self.target)
+        self.assertFalse(self.target.exists())
+
+    def test_broken_resource_or_patch_never_publishes(self):
+        self.prepare_trial()
+        self.target.mkdir()
+        for file in (self.original / "runtime/python.exe", self.kit / "static/index.html"):
+            original = file.read_bytes()
+            file.write_bytes(b"broken")
+            with self.assertRaisesRegex(SystemExit, "Invalid resource"):
+                bootstrap.install_trial(self.original, self.target)
+            self.assertFalse(any(self.target.iterdir()))
+            file.write_bytes(original)
+        bad = json.loads((self.kit / bootstrap.TRIAL_MANIFEST).read_bytes())
+        bad["files"]["../outside.py"] = "invalid"
+        put(self.kit, bootstrap.TRIAL_MANIFEST, json.dumps(bad).encode())
+        with self.assertRaisesRegex(SystemExit, "Unexpected trial path"):
+            bootstrap.install_trial(self.original, self.target)
+        self.assertFalse(any(self.target.iterdir()))
+
+
+if __name__ == "__main__":
+    unittest.main()
