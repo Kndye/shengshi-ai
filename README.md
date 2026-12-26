@@ -35,6 +35,10 @@ git clone https://github.com/xnftrone/shengshi-ai.git
 cd shengshi-ai
 ```
 
+### 在 Mac 上运行本地模型与工作坊
+
+在 Apple Silicon Mac 上用 CPython 3.13 和 [本机依赖清单](requirements-local.txt)，可直接启动网站、RapidOCR 和工作坊的文本训练。另备本机 GGUF 可验证真实聊天。仓库和源码补丁都适用，详见[从空目录试跑与离线安装](docs/local-install.md)。
+
 ### 只看页面、改样式或讲义
 
 安装 Python 3.10+ 后，在仓库根目录运行：
@@ -44,10 +48,6 @@ python scripts/preview.py
 ```
 
 打开 [静态预览](http://127.0.0.1:8010/)。不需要模型、原包或 pip 安装。可浏览页面和部分纯浏览器实验。**这是静态模式**：顶部显示服务未连接；推理、保存、训练不可用，原包中的样图、公式排版和课内 Python 依赖也未提供。完整验证请用下方环境。
-
-### 在 Mac 上运行本地模型与工作坊
-
-在 Apple Silicon Mac 上用 CPython 3.13 和 [本机依赖清单](requirements-local.txt)，可直接启动网站、RapidOCR 和工作坊的文本训练。另备本机 GGUF 可验证真实聊天。仓库和源码补丁都适用，详见[从空目录试跑与离线安装](docs/local-install.md)。
 
 ### 需要推理、样图、课内 Python 或训练（Windows x64）
 
@@ -80,6 +80,18 @@ Get-FileHash "$env:USERPROFILE\Downloads\shengshi-ai-portable-v1.86.43-windows-x
 
 两种导入都按 v1.86.43 原清单校验 19,547 个资源文件，只读模型、运行库、素材与浏览器依赖，不导入原应用源码或个人数据。重复运行会跳过一致文件，遇到差异会停止。请先备份并移走冲突文件，不要手动伪造成功标记。清单只约束**原版导入**，不是对后续模型的限制。
 
+## 代码在哪
+
+| 内容 | 入口 |
+|---|---|
+| 首页与导航 | [index.html](static/index.html)、[app.js](static/app.js)、[sidebar.js](static/sidebar.js)、[style.css](static/style.css) |
+| 课程 | [courses.js](static/courses.js)、`static/course-lesson-*`、`static/ml-*`、`static/nn-*`、`static/rl-*` |
+| 注意力与 Transformer | [讲义](static/nn-attention-content.js)、[计算](static/nn-attention-core.js)、[可视化](static/nn-attention-visual.js)、[交互](static/nn-attention.js) |
+| 推理与模型 | [任务清单](app/catalog.py)、[文本模型](app/llm.py)、[文本及 OCR](app/labs.py)、[视觉](app/inference.py)、[API](app/main.py) |
+| 数据和训练 | [数据集](app/dataset_library.py)、[工作坊](app/workshop.py)、[表格](app/tabular.py) |
+
+[原版源码标签](https://github.com/xnftrone/shengshi-ai/tree/portable-v1.86.43) · [原版实测与局限](docs/实测报告.md) · [第三方说明](THIRD_PARTY.md)。Git 克隆仅包含源码和项目文档，原版模型、运行库和配套素材通过 Release 附件单独分发。
+
 ## 离线试运行包
 
 **制作端**需要 Git 和 Python 3.10+。从干净检出运行以下命令。只向获授权的同学交接源码补丁 ZIP、提交号和 ZIP 的 SHA-256，Windows 试用端可另行下载上方原版资源。macOS 试用端可按[本机试跑说明](docs/local-install.md)自行准备 Python 依赖和模型。
@@ -99,9 +111,9 @@ $patch = "D:\省实 源码补丁"
 $trial = "D:\省实 试运行"
 Expand-Archive -LiteralPath "D:\交接\省实 AI 试运行.zip" -DestinationPath $patch -ErrorAction Stop
 
-# 已装 Python 3.10+ 可直接读原 ZIP。否则改用上一节的原版解压目录。
+# 已装 Python 3.10+ 可直接读原 ZIP。否则改用原版解压目录。
 $original = "$env:USERPROFILE\Downloads\shengshi-ai-portable-v1.86.43-windows-x64.zip"
-& "$patch\setup.cmd" $original $trial
+& "$patch\trial.cmd" $original $trial
 if ($LASTEXITCODE -ne 0) { throw "试装失败，请先检查上方提示" }
 & "$trial\runtime\python.exe" -X utf8 -B "$trial\tests\smoke.py"
 if ($LASTEXITCODE -ne 0) { throw "冒烟检查失败，请保留输出排查" }
@@ -111,15 +123,3 @@ if ($LASTEXITCODE -ne 0) { throw "冒烟检查失败，请保留输出排查" }
 - 原包、补丁、试运行目录需分开。试运行目录应为空或尚不存在。安装先核对补丁文件和原清单指纹，再逐个校验并导入 `runtime/`、`assets/`、`checkpoints/`、`static/courses/`、`static/samples/`、`static/vendor/`。缺件或校验失败时按提示检查对应文件，换回完整的 v1.86.43 原包或补丁后重试。
 - 补丁不含模型、Git 历史、学生作品或本机服务配置。新模型、独立生图引擎和本机凭据需另外准备，放在打包目录之外。安装成功才生成 `.local/resources.ok`，试用数据只写入试运行目录的 `.local/data/`。
 - 复核首页、健康检查和手写数字示例（首选 7）。进入“神经网络与生成”第 16 课，按顺序运行三格 Python，核对实际输出。Ctrl+C 停止。换空目录即可复测，原版保持不变。
-
-## 代码在哪
-
-| 内容 | 入口 |
-|---|---|
-| 首页与导航 | [index.html](static/index.html)、[app.js](static/app.js)、[sidebar.js](static/sidebar.js)、[style.css](static/style.css) |
-| 课程 | [courses.js](static/courses.js)、`static/course-lesson-*`、`static/ml-*`、`static/nn-*`、`static/rl-*` |
-| 注意力与 Transformer | [讲义](static/nn-attention-content.js)、[计算](static/nn-attention-core.js)、[可视化](static/nn-attention-visual.js)、[交互](static/nn-attention.js) |
-| 推理与模型 | [任务清单](app/catalog.py)、[文本模型](app/llm.py)、[文本及 OCR](app/labs.py)、[视觉](app/inference.py)、[API](app/main.py) |
-| 数据和训练 | [数据集](app/dataset_library.py)、[工作坊](app/workshop.py)、[表格](app/tabular.py) |
-
-[原版源码标签](https://github.com/xnftrone/shengshi-ai/tree/portable-v1.86.43) · [原版实测与局限](docs/实测报告.md) · [第三方说明](THIRD_PARTY.md)。Git 克隆仅包含源码和项目文档，原版模型、运行库和配套素材通过 Release 附件单独分发。

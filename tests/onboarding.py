@@ -41,7 +41,7 @@ class Onboarding(unittest.TestCase):
 
     def test_import_only_pinned_resources(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "checkout"
+            root = Path(tmp).resolve() / "checkout"
             source = Path(tmp) / "原版.zip"
             name = "assets/example.txt"
             sha = hashlib.sha256(b"example").hexdigest()
