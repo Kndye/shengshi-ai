@@ -45,6 +45,10 @@ python scripts/preview.py
 
 打开 [静态预览](http://127.0.0.1:8010/)。不需要模型、原包或 pip 安装。可浏览页面和部分纯浏览器实验。**这是静态模式**：顶部显示服务未连接；推理、保存、训练不可用，原包中的样图、公式排版和课内 Python 依赖也未提供。完整验证请用下方环境。
 
+### 在 Mac 上运行本地模型与工作坊
+
+在 Apple Silicon Mac 上用 CPython 3.13 和 [本机依赖清单](requirements-local.txt)，可直接启动网站、RapidOCR 和工作坊的文本训练。另备本机 GGUF 可验证真实聊天。仓库和源码补丁都适用，详见[从空目录试跑与离线安装](docs/local-install.md)。
+
 ### 需要推理、样图、课内 Python 或训练（Windows x64）
 
 先把 [Windows x64 原版 ZIP（1.97 GiB）](https://github.com/xnftrone/shengshi-ai/releases/download/portable-v1.86.43/shengshi-ai-portable-v1.86.43-windows-x64.zip) 下载到仓库以外，另留约 4 GB 给开发资源。已经导入过 v1.86.43 的同学无需重下。若从 [Release 页面](https://github.com/xnftrone/shengshi-ai/releases/tag/portable-v1.86.43) 进入，请选 `shengshi-ai-portable-v1.86.43-windows-x64.zip`，不要选 GitHub 自动生成的 Source code。
@@ -76,17 +80,19 @@ Get-FileHash "$env:USERPROFILE\Downloads\shengshi-ai-portable-v1.86.43-windows-x
 
 两种导入都按 v1.86.43 原清单校验 19,547 个资源文件，只读模型、运行库、素材与浏览器依赖，不导入原应用源码或个人数据。重复运行会跳过一致文件，遇到差异会停止。请先备份并移走冲突文件，不要手动伪造成功标记。清单只约束**原版导入**，不是对后续模型的限制。
 
-## 离线试运行包（Windows x64）
+## 离线试运行包
 
-**制作端**需要 Git 和 Python 3.10+。从干净检出运行以下命令。只向获授权的同学交接源码补丁 ZIP、提交号和 ZIP 的 SHA-256，原版资源由试用端向项目组另行领取。
+**制作端**需要 Git 和 Python 3.10+。从干净检出运行以下命令。只向获授权的同学交接源码补丁 ZIP、提交号和 ZIP 的 SHA-256，Windows 试用端可另行下载上方原版资源。macOS 试用端可按[本机试跑说明](docs/local-install.md)自行准备 Python 依赖和模型。
 
 ```powershell
 python -B .\scripts\package_trial.py ".\dist\省实 AI 试运行.zip"
 ```
 
+在 macOS 上用 `python3 -B scripts/package_trial.py "dist/省实 AI 试运行.zip"`。
+
 打包从 `HEAD` 读取允许的应用、课程、预览、启动和校验文件及第三方说明。输出文件须尚不存在。相同提交在同一环境下换文件名重复构建，ZIP 的 SHA-256 应一致。`trial-manifest.json` 记录提交号、相对路径、文件哈希及需另行提供的资源。用 `python -B tests/test_package_trial.py` 可在临时 Git 仓库中用合成资源验证构建、安装和失败清理。
 
-**试用端**无需 Git。先核对 `Get-FileHash "D:\交接\省实 AI 试运行.zip" -Algorithm SHA256` 与交接值一致，再将补丁解压到新目录。只需静态预览时可用系统 Python 运行解压目录中的 `scripts\preview.py`。
+**Windows 试用端**无需 Git。先核对 `Get-FileHash "D:\交接\省实 AI 试运行.zip" -Algorithm SHA256` 与交接值一致，再将补丁解压到新目录。只需静态预览时可用系统 Python 运行解压目录中的 `scripts\preview.py`。
 
 ```powershell
 $patch = "D:\省实 源码补丁"
@@ -94,7 +100,7 @@ $trial = "D:\省实 试运行"
 Expand-Archive -LiteralPath "D:\交接\省实 AI 试运行.zip" -DestinationPath $patch -ErrorAction Stop
 
 # 已装 Python 3.10+ 可直接读原 ZIP。否则改用上一节的原版解压目录。
-$original = "D:\省实AI便携版-Windows64.zip"
+$original = "$env:USERPROFILE\Downloads\shengshi-ai-portable-v1.86.43-windows-x64.zip"
 & "$patch\setup.cmd" $original $trial
 if ($LASTEXITCODE -ne 0) { throw "试装失败，请先检查上方提示" }
 & "$trial\runtime\python.exe" -X utf8 -B "$trial\tests\smoke.py"

@@ -38,7 +38,8 @@ class TrialTest(unittest.TestCase):
         for name in (".env", ".local/data", "data/test.db", "app/private.key",
                      "static/config.local.js", "static/lessons/settings.json",
                      "static/samples/photo.jpg", "static/vendor/tool.js",
-                     "checkpoints/local.gguf", "知觉AI业务数据/project.json"):
+                     "checkpoints/local.gguf", "static/local.gguf", "checkpoints/model.safetensors",
+                     "docs/local-config.md", "requirements-private.txt", "知觉AI业务数据/project.json"):
             put(self.repo, name, b"excluded")
         self.git("add", "-f", ".")
         self.git("-c", "user.name=Trial Test", "-c", "user.email=test@example.invalid",
@@ -67,6 +68,11 @@ class TrialTest(unittest.TestCase):
             self.assertEqual(resources["manifest_sha256"], bootstrap.PIN)
             self.assertEqual(resources["groups"], list(bootstrap.GROUPS))
             self.assertIn("scripts/preview.py", bundle.namelist())
+            local = metadata["local_python"]
+            for key in ("guide", "requirements", "check"):
+                self.assertIn(local[key], bundle.namelist())
+            self.assertNotIn(local["optional_gguf"], bundle.namelist())
+            self.assertFalse(bootstrap.OPTIONAL_FILES.intersection(bundle.namelist()))
             expected = bootstrap.TRIAL_FILES | {"app/main.py", "static/index.html",
                         "static/app.js", "static/lessons/L01.json", "static/lessons/L24.js"}
             self.assertEqual(set(metadata["files"]), expected)
@@ -78,6 +84,24 @@ class TrialTest(unittest.TestCase):
                     self.assertIn(b"\r\n", data)
             self.assertEqual(bundle.read("app/main.py"), b"committed")
             self.assertEqual(bundle.read("static/app.js"), b"committed")
+
+    def test_optional_studio_and_image_guide(self):
+        extras = {"static/studio.html", "static/studio-data.js", "static/studio-data.css",
+                  "requirements-images.txt", "docs/image-lab.md"}
+        for name in extras:
+            put(self.repo, name, b"additional tracked source")
+        self.git("add", *sorted(extras))
+        self.git("-c", "user.name=Trial Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgSign=false", "commit", "-qm", "extras", "--no-verify")
+        put(self.repo, "requirements-images.txt", b"local environment")
+        output = self.home / "支持图像实验.zip"
+        package_trial.build(self.repo, output)
+        with zipfile.ZipFile(output) as bundle:
+            files = json.loads(bundle.read(bootstrap.TRIAL_MANIFEST))["files"]
+            bootstrap.check_trial_files(files)
+            self.assertTrue(extras.issubset(files))
+            for name in extras:
+                self.assertEqual(bundle.read(name), b"additional tracked source")
 
     def prepare_trial(self):
         self.kit = self.home / "试运行 补丁"

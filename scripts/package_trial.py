@@ -1,4 +1,4 @@
-"""Create a deterministic source-only Windows trial ZIP from the current commit."""
+"""Create a deterministic source-only trial ZIP from the current commit."""
 import argparse
 import hashlib
 import io
@@ -17,9 +17,13 @@ import bootstrap
 def committed_files(root, commit):
     # Require a commit with this packaging flow. The build script itself is not shipped.
     # Read blobs from the commit, never the working directory or staging area.
+    optional = subprocess.check_output(
+        ["git", "ls-tree", "-r", "-z", "--name-only", commit, "--",
+         *sorted(bootstrap.OPTIONAL_FILES)], cwd=root).decode("utf-8").split("\0")
     archive = subprocess.check_output(
         ["git", "archive", "--format=tar", commit, "--", "app", "static",
-         "scripts/package_trial.py", *sorted(bootstrap.TRIAL_FILES)], cwd=root)
+         "scripts/package_trial.py", *sorted(bootstrap.TRIAL_FILES),
+         *sorted(bootstrap.OPTIONAL_FILES.intersection(optional))], cwd=root)
     files = {}
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
         for item in source:
@@ -41,11 +45,17 @@ def build(root, output):
     manifest = {
         "commit": commit,
         "external_resources": {
-            "package": "省实AI便携版-Windows64.zip",
+            "package": "shengshi-ai-portable-v1.86.43-windows-x64.zip",
             "version": "v1.86.43",
-            "source": "向项目组单独领取",
+            "source": "https://github.com/xnftrone/shengshi-ai/releases/tag/portable-v1.86.43",
             "manifest_sha256": bootstrap.PIN,
             "groups": bootstrap.GROUPS,
+        },
+        "local_python": {
+            "guide": "docs/local-install.md",
+            "requirements": "requirements-local.txt",
+            "check": "tests/local_trial.py",
+            "optional_gguf": "checkpoints/qwen2.5-1.5b-instruct-q4_k_m.gguf",
         },
         "files": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()},
     }
