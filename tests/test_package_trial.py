@@ -89,10 +89,12 @@ class TrialTest(unittest.TestCase):
     def test_optional_studio_and_image_guide(self):
         extras = {"static/studio.html", "static/studio-data.js", "static/studio-data.css",
                   "requirements-images.txt", "docs/image-lab.md",
-                  "scripts/compare_prompt_images.py", "docs/动手实验课表.md"}
+                  "scripts/compare_prompt_images.py"}
         for name in extras:
             put(self.repo, name, b"additional tracked source")
-        self.git("add", *sorted(extras))
+        # Non-ASCII member names can interrupt extraction with macOS Info-ZIP.
+        put(self.repo, "docs/动手实验课表.md", b"see full checkout")
+        self.git("add", *sorted(extras), "docs/动手实验课表.md")
         self.git("-c", "user.name=Trial Test", "-c", "user.email=test@example.invalid",
                  "-c", "commit.gpgSign=false", "commit", "-qm", "extras", "--no-verify")
         put(self.repo, "requirements-images.txt", b"local environment")
@@ -102,6 +104,7 @@ class TrialTest(unittest.TestCase):
             files = json.loads(bundle.read(install_trial.TRIAL_MANIFEST))["files"]
             install_trial.check_trial_files(files)
             self.assertTrue(extras.issubset(files))
+            self.assertTrue(all(name.isascii() for name in bundle.namelist()))
             for name in extras:
                 self.assertEqual(bundle.read(name), b"additional tracked source")
 

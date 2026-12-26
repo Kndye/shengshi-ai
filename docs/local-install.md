@@ -15,12 +15,12 @@ shasum -a 256 "$patch"
 
 ```sh
 trial="$(mktemp -d "$HOME/shengshi-trial.XXXXXX")"
-unzip -q "$patch" -d "$trial"
+python3 -m zipfile -e "$patch" "$trial"
 cd "$trial"
 pwd
 ```
 
-记下 `pwd` 输出的位置。根目录中应有 `launch.py`、`requirements-local.txt` 和 `trial-manifest.json`。补丁只带网站源码和安装说明，外部资源、个人数据、模型权重均需分开保管。
+使用 Python 标准库解压，可以避免旧版 unzip 误读中文文件名。记下 `pwd` 输出的位置。根目录中应有 `launch.py`、`requirements-local.txt` 和 `trial-manifest.json`。补丁只带网站源码和安装说明，外部资源、个人数据、模型权重均需分开保管。
 
 ## 2. 安装本机运行环境
 
