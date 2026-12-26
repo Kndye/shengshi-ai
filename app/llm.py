@@ -5,14 +5,54 @@ import os
 import re
 from .catalog import CHECKPOINTS
 
-MODEL_NAME = 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
+MODEL_NAME = 'MiniCPM5-2B-Q5_K_M.gguf'
 MODEL_PATH = CHECKPOINTS / MODEL_NAME
-MODEL_LABEL = 'Qwen2.5-1.5B · Q4_K_M · CPU'
+MODEL_LABEL = 'MiniCPM5-2B · Q5_K_M · CPU'
 _model = None
 _load_error = None
 
 def model_available():
     return MODEL_PATH.is_file()
+
+def _thinking_handlers(model):
+    """MiniCPM5 的模板用 enable_thinking 控制是否先写思考段。
+
+    llama-cpp-python 0.3.36 没有 chat_template_kwargs，所以把 Jinja 表单器包一层，按需传
+    enable_thinking=True/False，返回 {'on': handler, 'off': handler}。其它模型的模板里没有
+    这个变量，返回 None，think 参数就不起作用。"""
+    metadata = getattr(model, 'metadata', None) or {}
+    template = metadata.get('tokenizer.chat_template') or ''
+    if 'enable_thinking' not in template:
+        return None
+    try:
+        from llama_cpp import llama_chat_format as chat_format
+
+        def token_text(key):
+            value = metadata.get(key)
+            if value is None:
+                return ''
+            text = model.detokenize([int(value)])
+            return text.decode('utf-8', 'ignore') if isinstance(text, bytes) else str(text)
+
+        eos_id = metadata.get('tokenizer.ggml.eos_token_id')
+
+        def make(enabled):
+            class ThinkingFormatter(chat_format.Jinja2ChatFormatter):
+                def __call__(self, **kwargs):
+                    kwargs.setdefault('enable_thinking', enabled)
+                    return super().__call__(**kwargs)
+
+            return ThinkingFormatter(
+                template=template,
+                eos_token=token_text('tokenizer.ggml.eos_token_id') or '</s>',
+                bos_token=token_text('tokenizer.ggml.bos_token_id'),
+                stop_token_ids=[int(eos_id)] if eos_id is not None else None,
+            ).to_chat_handler()
+
+        return {'on': make(True), 'off': make(False)}
+    except Exception:
+        return None
+
 
 def _get_model():
     global _model, _load_error
@@ -23,6 +63,8 @@ def _get_model():
         _model = Llama(model_path=str(MODEL_PATH), n_ctx=2048,
                        n_threads=min(4, os.cpu_count() or 4), n_batch=128,
                        n_gpu_layers=0, verbose=False)
+        _model._shengshi_thinking = _thinking_handlers(_model)
+        if _model._shengshi_thinking: _model.chat_handler = _model._shengshi_thinking['off']
     except Exception as exc:
         _load_error = str(exc); return None
     return _model
@@ -40,9 +82,11 @@ def chat_messages(model, prompt, system, history, max_tokens):
     return messages
 
 
-def generate(prompt, system='你是一个友善、准确、简洁的中文助手。', max_tokens=180, temperature=.65, history=None, grammar=None, require_complete=False, keep_raw=False):
+def generate(prompt, system='你是一个友善、准确、简洁的中文助手。', max_tokens=180, temperature=.65, history=None, grammar=None, require_complete=False, keep_raw=False, think=False):
     model = _get_model()
     if model is None: return None
+    handlers = getattr(model, '_shengshi_thinking', None)
+    if handlers: model.chat_handler = handlers['on' if think else 'off']
     messages = (chat_messages(model, prompt, system, history, max_tokens) if history is not None else
                 [{'role':'system','content':system},{'role':'user','content':prompt}])
     try:
@@ -57,6 +101,8 @@ def generate(prompt, system='你是一个友善、准确、简洁的中文助手
         if require_complete and choice.get('finish_reason') == 'length':
             return None
         raw = choice['message']['content']
+        if think and '\u003c/think\u003e' in raw:
+            raw = raw.split('\u003c/think\u003e', 1)[1]
         return raw if keep_raw else raw.strip()
     except Exception as exc:
         global _load_error

@@ -56,7 +56,7 @@ def build(root, output):
             "guide": "docs/local-install.md",
             "requirements": "requirements-local.txt",
             "check": "tests/local_trial.py",
-            "optional_gguf": "checkpoints/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+            "optional_gguf": "checkpoints/MiniCPM5-2B-Q5_K_M.gguf",
         },
         "files": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()},
     }

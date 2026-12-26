@@ -114,10 +114,10 @@ const LAB_TASKS = [
   {id:'ocr',name:'文字识别 OCR',subtitle:'让图片中的文字开口说话',model:'RapidOCR · PP-OCRv4 Mobile',category:'视觉智能',hint:'上传含有清晰印刷体或手机截图的图片，提取中文、英文和数字。'},
   {id:'qr',name:'二维码识别',subtitle:'扫一扫，发现隐藏信息',model:'OpenCV QR Detector',category:'视觉智能',hint:'上传二维码或条形码图片，识别其中的网址、文字或编号。'},
   {id:'palette',name:'图片色彩实验室',subtitle:'提取一张图的颜色',model:'Local Color K-Means',category:'视觉智能',hint:'上传图片，提取主色、互补色和一组可用于设计的配色。'},
-  {id:'poetry',name:'AI 诗词助手',subtitle:'选一种诗体，为你的主题写诗',model:'Qwen2.5-1.5B · CPU',category:'自然语言',hint:'输入主题，选择五言或七言绝句、律诗，由本机 Qwen 1.5B 生成。首次使用会加载模型。'},
-  {id:'chat',name:'简易聊天机器人',subtitle:'和一个温和的本地伙伴聊聊',model:'Qwen2.5-1.5B · CPU',category:'自然语言',hint:'使用本机 Qwen 1.5B 量化模型对话，不联网；首次使用会加载约 1.1GB 模型。'},
-  {id:'summary',name:'文章摘要与关键词',subtitle:'把长文变成重点',model:'Qwen2.5-1.5B · CPU',category:'自然语言',hint:'使用本机 Qwen 1.5B 量化模型提炼摘要和关键词，适合短文与学习笔记。首次使用会加载模型。'},
-  {id:'translation',name:'机器翻译',subtitle:'让中文和英文互相读懂',model:'Qwen2.5-1.5B · CPU',category:'自然语言',hint:'输入一段短文，选择中译英、英译中或自动判断，使用本机Qwen模型离线翻译，无需下载新模型。'},
+  {id:'poetry',name:'AI 诗词助手',subtitle:'选一种诗体，为你的主题写诗',model:'MiniCPM5-2B · CPU',category:'自然语言',hint:'输入主题，选择五言或七言绝句、律诗，由本机 MiniCPM5-2B 生成。首次使用会加载模型。'},
+  {id:'chat',name:'简易聊天机器人',subtitle:'和一个温和的本地伙伴聊聊',model:'MiniCPM5-2B · CPU',category:'自然语言',hint:'使用本机 MiniCPM5-2B 量化模型对话，不联网；首次使用会加载约 1.8GB 模型。'},
+  {id:'summary',name:'文章摘要与关键词',subtitle:'把长文变成重点',model:'MiniCPM5-2B · CPU',category:'自然语言',hint:'使用本机 MiniCPM5-2B 量化模型提炼摘要和关键词，适合短文与学习笔记。首次使用会加载模型。'},
+  {id:'translation',name:'机器翻译',subtitle:'让中文和英文互相读懂',model:'MiniCPM5-2B · CPU',category:'自然语言',hint:'输入一段短文，选择中译英、英译中或自动判断，使用本机 MiniCPM5 模型离线翻译，无需下载新模型。'},
   {id:'stt',name:'语音转文字',subtitle:'开口说，让文字出现',model:'Browser Speech API',category:'语音智能',hint:'使用浏览器本机语音识别，中文 Chrome/Edge 通常支持。'},
   {id:'tts',name:'文字转语音',subtitle:'让文字拥有声音',model:'Browser Speech Synthesis',category:'语音智能',hint:'使用 Windows 和浏览器已安装的声音朗读文字。'}
 ];
@@ -484,6 +484,14 @@ function labField(label, id, placeholder, rows = 4) {
   const input = labElement('textarea'); input.id = id; input.placeholder = placeholder; input.rows = rows;
   wrap.append(input); return wrap;
 }
+let labThink = false;
+function thinkToggle() {
+  const label = labElement('label', 'lab-think-toggle');
+  const box = labElement('input'); box.type = 'checkbox'; box.id = 'labThink'; box.checked = labThink;
+  box.addEventListener('change', () => { labThink = box.checked; });
+  label.append(box, labElement('span', '', '深度思考（回答前先写推理过程，更慢）'));
+  return label;
+}
 function renderLab(lab) {
   if (labFile) URL.revokeObjectURL($('labImagePreview').src);
   labFile = null; speechListening = false; speechRecognition?.stop?.(); speechRecognition = null;
@@ -534,6 +542,7 @@ function renderLab(lab) {
   } else if (lab.id === 'tts') {
     form.append(labField('输入要朗读的文字', 'labText', '例如：欢迎来到省实 AI 实验室。', 7), labButton('朗读', 'speak'), labButton('停止朗读', 'stop-speak', true));
   }
+  if (['summary', 'translation'].includes(lab.id)) form.append(thinkToggle());
   form.querySelectorAll('[data-lab-action]').forEach(button => button.addEventListener('click', () => {
     const action = button.dataset.labAction;
     if (action === 'pick-image' || action === 'quick') { if (action === 'quick') { $('labText').value = button.dataset.text; submitLab('submit'); } return; }
@@ -587,7 +596,7 @@ async function sendChat(retryIndex = null) {
   busy = true; $('chatStatus').textContent = '机器人正在思考，首次回复可能需要稍等…'; renderChat(); updateChatControls();
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 180000);
   try {
-    const form = new FormData(); form.append('lab_id', 'chat'); form.append('text', text); form.append('history', JSON.stringify(history));
+    const form = new FormData(); form.append('lab_id', 'chat'); form.append('text', text); form.append('history', JSON.stringify(history)); form.append('think', $('chatThink')?.checked ? '1' : '0');
     const response = await fetch('/api/lab', {method:'POST', body:form, signal:controller.signal}); const result = await response.json();
     if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : '回复没有完成，请重新发送。');
     if (!result.answer?.trim()) throw new Error('暂时没有收到回复，请重新发送。');
@@ -627,13 +636,13 @@ async function submitLab(action = '') {
   if (labId === 'poetry' && text.trim().length > 80) { toast('主题最多80字，请精简后再生成。'); return; }
   if (labId === 'translation' && text.trim().length > 500) { toast('原文最多500字，请分段翻译。'); return; }
   if (['ocr','qr','palette'].includes(labId) && !labFile) { toast('请先选择一张图片。'); return; }
-  busy = true; $('labStatus').textContent = labId === 'translation' ? '本机 Qwen 正在翻译…' : ['poetry','chat','summary'].includes(labId) ? '加载 Qwen 模型并生成中…' : '处理中'; $('labError').hidden = true;
+  busy = true; $('labStatus').textContent = labId === 'translation' ? '本机模型正在翻译…' : ['poetry','chat','summary'].includes(labId) ? '加载本机模型并生成中…' : '处理中'; $('labError').hidden = true;
   $('labError').replaceChildren();
   const pendingControls = (labFile || ['poetry','translation'].includes(labId))
     ? $('labForm').querySelectorAll('button,select,textarea,input') : [];
   pendingControls.forEach(control => { control.disabled = true; });
   $('labResultContent').setAttribute('aria-busy', 'true');
-  const form = new FormData(); form.append('lab_id', labId); form.append('action', labId === 'translation' ? $('translationDirection').value : action || 'generate'); form.append('text', text); if (labFile) form.append('image', labFile);
+  const form = new FormData(); form.append('lab_id', labId); form.append('action', labId === 'translation' ? $('translationDirection').value : action || 'generate'); form.append('text', text); form.append('think', $('labThink')?.checked ? '1' : '0'); if (labFile) form.append('image', labFile);
   try {
     const response = await fetch('/api/lab', {method:'POST', body:form});
     const result = await response.json();

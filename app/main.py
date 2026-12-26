@@ -635,7 +635,7 @@ async def course_text(request, validate, generate):
 
 
 @app.post('/api/lab')
-async def lab(lab_id: str = Form(...), action: str = Form(''), text: str = Form(''), style: str = Form('水彩'), image: UploadFile | None = File(None), history: str = Form('[]')):
+async def lab(lab_id: str = Form(...), action: str = Form(''), text: str = Form(''), style: str = Form('水彩'), image: UploadFile | None = File(None), history: str = Form('[]'), think: str = Form('')):
     if lab_id not in TASKS or TASKS[lab_id].get('kind') != 'lab':
         raise HTTPException(400, '请选择有效的 AI 体验。')
     if lab_id in {'poetry', 'chat', 'summary', 'translation'}:
@@ -660,7 +660,8 @@ async def lab(lab_id: str = Form(...), action: str = Form(''), text: str = Form(
         if inference_lock.locked():
             raise HTTPException(429, INFERENCE_BUSY)
         async with inference_lock:
-            worker = {'poetry': lambda: poetry(text, action or 'generate'), 'chat': lambda: chat(text, conversation), 'summary': lambda: summarize(text), 'translation': lambda: translate(text, action or 'auto')}[lab_id]
+            think_on = think.strip().lower() in {'1', 'true', 'on', 'yes'}
+            worker = {'poetry': lambda: poetry(text, action or 'generate', think=think_on), 'chat': lambda: chat(text, conversation, think=think_on), 'summary': lambda: summarize(text, think=think_on), 'translation': lambda: translate(text, action or 'auto', think=think_on)}[lab_id]
             try:
                 return await run_in_threadpool(worker)
             except ValueError as exc:

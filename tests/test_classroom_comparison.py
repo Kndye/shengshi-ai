@@ -20,7 +20,7 @@ class ComparisonTest(unittest.TestCase):
         chat = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == "chat")
         call = next(node for node in ast.walk(chat) if isinstance(node, ast.Call)
                     and isinstance(node.func, ast.Name) and node.func.id == "generate")
-        options = {k.arg: ast.literal_eval(k.value) for k in call.keywords if k.arg != "history"}
+        options = {k.arg: ast.literal_eval(k.value.orelse if isinstance(k.value, ast.IfExp) else k.value) for k in call.keywords if k.arg not in ("history", "think")}
         self.assertEqual(options, {"system": comparison.SYSTEM, **comparison.GENERATION})
 
     def test_archived_rows_are_not_new_inference(self):

@@ -52,7 +52,7 @@ class BusyRetryTest(unittest.TestCase):
     def occupied(self, owner, name, request, result):
         entered, release = Event(), Event()
 
-        def hold(*args):
+        def hold(*args, **kwargs):
             entered.set()
             if not release.wait(10):
                 raise TimeoutError("worker not released")
@@ -106,7 +106,7 @@ class BusyRetryTest(unittest.TestCase):
 
         with patch.object(self.main, "chat", return_value={"answer": "测试回复"}) as chat:
             self.assertEqual(self.chat().json(), {"answer": "测试回复"})
-            chat.assert_called_once_with("你好", [])
+            chat.assert_called_once_with("你好", [], think=False)
 
 
 if __name__ == "__main__":

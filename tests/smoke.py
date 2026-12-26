@@ -34,7 +34,7 @@ class AppSmokeTest(unittest.TestCase):
     def has_models(cls):
         return (
             (ROOT / "checkpoints/digits.onnx").is_file()
-            and (ROOT / "checkpoints/qwen2.5-1.5b-instruct-q4_k_m.gguf").is_file()
+            and (ROOT / "checkpoints/MiniCPM5-2B-Q5_K_M.gguf").is_file()
         )
 
     def test_catalog(self):

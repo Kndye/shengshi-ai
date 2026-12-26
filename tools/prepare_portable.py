@@ -84,7 +84,7 @@ def main():
     checkpoints.mkdir()
     from app.catalog import TASKS
     model_names = sorted({file for value in TASKS.values() for file in value['files'] if '..' not in file})
-    model_names += ['digits_training.json', '模型说明.md', 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 'workshop_mobilenet_features.onnx',
+    model_names += ['digits_training.json', '模型说明.md', 'MiniCPM5-2B-Q5_K_M.gguf', 'workshop_mobilenet_features.onnx',
                     'workshop_dinov2_features.onnx', 'workshop_dinov2_source.json', 'workshop_dinov2_README.md',
                     'doodle_source.json', 'doodle_LICENSE.txt', 'doodle_README.md']
     for name in model_names:

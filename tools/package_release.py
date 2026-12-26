@@ -52,7 +52,7 @@ def main():
             raise RuntimeError('Retired artifact path escaped the release folder')
         if target.is_file():
             target.unlink()
-    for name in ['digits_training.json', '模型说明.md', 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 'workshop_mobilenet_features.onnx',
+    for name in ['digits_training.json', '模型说明.md', 'MiniCPM5-2B-Q5_K_M.gguf', 'workshop_mobilenet_features.onnx',
                  'workshop_dinov2_features.onnx', 'workshop_dinov2_source.json', 'workshop_dinov2_README.md',
                  'doodle.onnx', 'doodle_labels.json', 'doodle_source.json', 'doodle_LICENSE.txt', 'doodle_README.md']:
         shutil.copy2(ROOT / 'checkpoints' / name, DEST / 'checkpoints' / name)

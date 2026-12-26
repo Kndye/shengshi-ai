@@ -1687,6 +1687,7 @@
             <div class="chat-history" id="chatHistory" role="log" aria-label="与机器人的对话记录" aria-live="polite" aria-relevant="additions text"></div>
             <form class="chat-composer" id="chatForm">
               <label for="chatInput">发送消息</label><textarea id="chatInput" rows="3" maxlength="1000" placeholder="输入想说的话，按 Enter 发送，Shift＋Enter 换行"></textarea>
+              <label class="lab-think-toggle" for="chatThink"><input type="checkbox" id="chatThink"> 深度思考（回答前先写推理过程，更慢）</label>
               <div class="chat-composer-bottom"><span id="chatStatus" role="status">准备就绪</span><button class="primary-button" id="chatSendButton" type="submit">发送消息<span data-icon="arrow-right"></span></button></div>
               <p class="chat-session-note">对话只保留在当前页面，刷新后清空。机器人会参考最近的对话。</p>
             </form>
