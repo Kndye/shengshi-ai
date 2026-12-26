@@ -5,7 +5,19 @@
 3. 先复现，再修改，再验证。按 README 运行静态检查；完整环境再运行冒烟测试。网页改动在至少两种窗口宽度人工验证。教材公式同时附手算结果、实际程序结果和适用条件。
 4. `git diff --cached` 核对范围，提交后按模板写清“改了什么、如何重现、验证结果、已知限制”。在 PR 描述中写 `Closes #编号`，多项逐行列出，缺关键实机结果先标草稿。不要用大规模格式化淹没实际改动。
 
-## 已连接团队私有仓库时
+## 没有写入权限：用 Fork 提交
+
+公开期间先 Fork [项目仓库](https://github.com/xnftrone/shengshi-ai)，克隆自己的副本。首次添加上游后，从上游最新版本建分支：
+
+```powershell
+git remote add upstream https://github.com/xnftrone/shengshi-ai.git
+git fetch upstream
+git switch -c fix/web-02-course-links upstream/main
+```
+
+按下方的添加、检查、提交和推送命令把分支推到自己的 origin，再向 `xnftrone/shengshi-ai:main` 发起 PR。不要把便携包、作业或个人信息发到公开 Issue。
+
+## 已有团队仓库写入权限
 
 ```powershell
 git switch main
