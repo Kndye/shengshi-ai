@@ -29,3 +29,10 @@
   .course-catalog-title{gap:8px 14px}
   .course-series header{flex-wrap:wrap}
 }
+
+/* Keep the chapter links below the global toolbar. */
+.course-page:has(#nna16Title) .ml-chapter-nav{top:var(--header,76px)}
+#nna16Title{scroll-margin-top:calc(var(--header,76px) + 96px)}
+.nna16-textbook .ml-chapter{scroll-margin-top:calc(var(--header,76px) + 80px)}
+.course-page:has(#nna16Title) .ml-chapter-nav a[aria-current]{background:#7652a7;color:#fff}
+.nna16-textbook .ml-chapter:focus-visible,#nna16Title:focus-visible{outline:2px solid #a989cb;outline-offset:2px}

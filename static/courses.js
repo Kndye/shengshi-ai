@@ -33,6 +33,7 @@
     active=true;
     state.view=view;
     render(open);
+    recordLocation();
     return true;
   }
   function setStep(step){stopTransient();state.step=step;state.view='lesson';render();$('courseLessonTitle')?.focus();}
@@ -200,12 +201,116 @@
     if(action==='quiz'){state.quiz[Number(button.dataset.q)]=Number(value);render();}
     if(action==='export')exportRecord();
   });
-  document.querySelectorAll('#coursesSecondaryNav button').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.courseView)));
+  document.querySelectorAll('#coursesSecondaryNav button').forEach(button=>button.addEventListener('click',()=>{
+    const view=button.dataset.courseView;
+    if(view==='neural'&&(state.view==='overview'||window.NNAttentionCourse.active)){
+      if(setView(view,root=>window.NNNeuronCourse.showOutline(root)))window.scrollTo({top:0,behavior:'instant'});
+    }else setView(view);
+  }));
   function deactivate(){active=false;window.RLProjectCourse?.deactivate();window.RLTrafficCourse?.deactivate();window.RLEvaluateCourse?.deactivate();window.RLActorCourse?.deactivate();window.RLPolicyCourse?.deactivate();window.RLReplayCourse?.deactivate();window.RLQNetworkCourse?.deactivate();window.RLApproxCourse?.deactivate();window.RLRewardCourse?.deactivate();window.RLSarsaCourse?.deactivate();window.RLQLearningCourse?.deactivate();window.RLTDCourse?.deactivate();window.RLMonteCourse?.deactivate();window.RLPlanCourse?.deactivate();window.RLBellmanCourse?.deactivate();window.RLValueCourse?.deactivate();window.RLExploreCourse?.deactivate();window.RLReturnCourse?.deactivate();window.RLTaskCourse?.deactivate();window.RLIntroCourse?.deactivate();window.NNDiffusionCourse?.deactivate();window.NNGANCourse?.deactivate();window.NNAutoencoderCourse?.deactivate();window.NNLanguageCourse?.deactivate();window.NNAttentionCourse?.deactivate();window.NNEmbeddingCourse?.deactivate();window.NNMemoryCourse?.deactivate();window.NNRNNCourse?.deactivate();window.NNCNNTrainCourse?.deactivate();window.NNCNNCourse?.deactivate();window.NNConvolutionCourse?.deactivate();window.NNGeneralizeCourse?.deactivate();window.NNTroubleshootCourse?.deactivate();window.NNBatchesCourse?.deactivate();window.NNBackpropCourse?.deactivate();window.NNLossCourse?.deactivate();window.NNForwardCourse?.deactivate();window.NNHiddenCourse?.deactivate();window.NNActivationCourse?.deactivate();window.NNNeuronCourse?.deactivate();window.MLResearchCourse?.deactivate();window.MLSelectionCourse?.deactivate();window.MLEngineeringCourse?.deactivate();window.MLPCACourse?.deactivate();window.MLClusterCourse?.deactivate();window.MLSVMCourse?.deactivate();window.MLBayesCourse?.deactivate();window.MLForestCourse?.deactivate();window.MLTreeCourse?.deactivate();window.MLMetricsCourse?.deactivate();window.MLLogisticCourse?.deactivate();window.MLProbabilityCourse?.deactivate();window.MLKnnCourse?.deactivate();window.MLFitCourse?.deactivate();window.MLMultiCourse?.deactivate();window.MLGradientCourse?.deactivate();window.MLPrepareCourse?.deactivate();window.MLTableCourse?.deactivate();window.MLIntroCourse?.deactivate();window.MLLinearCourse?.deactivate();window.CourseLessonTwo?.deactivate();window.CourseLessonThree?.deactivate();window.CourseLessonFour?.deactivate();window.CourseLessonFive?.deactivate();window.CourseLessonSix?.deactivate();window.CourseLessonSeven?.deactivate();window.CourseLessonEight?.deactivate();window.CourseLessonNine?.deactivate();window.CourseLessonTen?.deactivate();window.CourseLessonEleven?.deactivate();window.CourseLessonTwelve?.deactivate();stopTransient();}
   window.addEventListener('blur',()=>{if(voicePhase!=='idle')recorder.cancel('窗口已切换，录音/识别已停止。请回到本页重新点击说话。');});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopTransient();}else if(active)render();});
   window.addEventListener('pagehide',deactivate);
-  window.Courses={activate(){active=true;render();},deactivate,openOverview(){setView('overview');},get locked(){return window.CourseLessonTwo?.locked||window.CourseLessonThree?.locked||window.CourseLessonFour?.locked||window.CourseLessonFive?.locked||window.CourseLessonSix?.locked||window.CourseLessonSeven?.locked||window.CourseLessonEight?.locked||window.CourseLessonNine?.locked||window.CourseLessonTen?.locked||window.CourseLessonEleven?.locked||window.CourseLessonTwelve?.locked||false;}};
+  // Only the course catalog, the neural outline and lesson 16 have links.
+  // Other lessons keep their own chapter anchors.
+  const titleHash='#nna16Title';
+  const isAttention=hash=>hash===titleHash||hash.startsWith('#nna16Chapter-');
+  const isCourseHash=hash=>isAttention(hash)||hash==='#neuralOutline'||hash==='#courseOverview';
+  let followingLink=false;
+  // Chapter links take precedence over the browser's saved pixel offset.
+  function setScrollRestoration(){
+    history.scrollRestoration=isAttention(location.hash)?'manual':'auto';
+  }
+  setScrollRestoration();
+
+  function positionLesson(hash){
+    const section=$(hash.slice(1));
+    const chapter=section?.matches('.nna16-textbook .ml-chapter')?section:null;
+    const target=chapter||$('nna16Title');
+    if(!chapter&&hash!==titleHash)history.replaceState(null,'',titleHash);
+    $('coursesPage').querySelectorAll('.ml-chapter-nav a').forEach(link=>{
+      if(chapter&&link.hash===hash)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    if(chapter){
+      chapter.tabIndex=-1;
+      chapter.scrollIntoView({block:'start',behavior:'instant'});
+    }else window.scrollTo({top:0,behavior:'instant'});
+    target.focus({preventScroll:true});
+  }
+  function showNeuralOutline(){
+    if(!setView('neural',root=>window.NNNeuronCourse.showOutline(root)))return false;
+    const button=$('coursesPage').querySelector('[data-nnn1-action="open-attention"]');
+    button.scrollIntoView({block:'center',behavior:'instant'});
+    button.focus({preventScroll:true});
+    return true;
+  }
+  function openAttention(){
+    return setView('neural',root=>window.NNNeuronCourse.showAttention(root));
+  }
+  function recordLocation(page='courses'){
+    if(followingLink)return;
+    let hash='';
+    if(page==='courses'){
+      if(window.NNAttentionCourse.active)hash=titleHash;
+      else if(state.view==='overview')hash='#courseOverview';
+      else if(state.view==='neural'&&$('coursesPage').querySelector('[data-nnn1-action="open-attention"]'))hash='#neuralOutline';
+    }
+    if(hash){
+      if(hash!==location.hash)history.pushState(null,'',hash);
+      if(hash===titleHash)positionLesson(hash);
+      if(hash==='#courseOverview')window.scrollTo({top:0,behavior:'instant'});
+    }else if(isCourseHash(location.hash)){
+      // Prevent a stale chapter URL after a normal menu change.
+      const base=location.pathname+location.search;
+      if(page==='courses')history.replaceState(null,'',base);
+      else history.pushState({leftCourseFor:page},'',base);
+    }
+    setScrollRestoration();
+  }
+  function followLink(hash, previous){
+    if(hash==='#surfWorkspace'){
+      if($('experiencePage').hidden||$('surfWorkspace').hidden){
+        if(!window.ExperienceNavigation.openTask('surf'))return false;
+      }
+      $('surfWorkspace').scrollIntoView({block:'start',behavior:'instant'});
+      return true;
+    }
+    if(!isCourseHash(hash)){
+      if(!hash&&isCourseHash(previous)){
+        const next=history.state?.leftCourseFor;
+        const page=['datasets','workshop'].includes(next)?next:'experience';
+        window.navigate(page);
+        return !$(page+'Page').hidden;
+      }
+      return true;
+    }
+    if($('coursesPage').hidden)window.navigate('courses');
+    if(!active)return false;
+    if(hash==='#courseOverview'){
+      if(!setView('overview'))return false;
+      window.scrollTo({top:0,behavior:'instant'});
+      return true;
+    }
+    if(hash==='#neuralOutline')return showNeuralOutline();
+    // Switching between chapters of the mounted lesson must not stop Python.
+    if(!window.NNAttentionCourse.active&&!openAttention())return false;
+    positionLesson(hash);
+    return true;
+  }
+  function restoreLocation(event){
+    followingLink=true;
+    try{
+      const previous=event.oldURL?new URL(event.oldURL).hash:'';
+      if(!followLink(location.hash,previous)&&event.oldURL)history.replaceState(null,'',event.oldURL);
+    }finally{followingLink=false;setScrollRestoration();}
+  }
+  document.addEventListener('DOMContentLoaded',restoreLocation);
+  window.addEventListener('hashchange',restoreLocation);
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&!$('coursesPage').hidden){active=true;render();restoreLocation(event);}
+  });
+  window.Courses={recordLocation,openAttention,showNeuralOutline,activate(){active=true;render();},deactivate,openOverview(){setView('overview');},get locked(){return window.CourseLessonTwo?.locked||window.CourseLessonThree?.locked||window.CourseLessonFour?.locked||window.CourseLessonFive?.locked||window.CourseLessonSix?.locked||window.CourseLessonSeven?.locked||window.CourseLessonEight?.locked||window.CourseLessonNine?.locked||window.CourseLessonTen?.locked||window.CourseLessonEleven?.locked||window.CourseLessonTwelve?.locked||false;}};
 })();
 
 
