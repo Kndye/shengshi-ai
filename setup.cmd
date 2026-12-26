@@ -1,8 +1,7 @@
 @echo off
 setlocal
-cd /d "%~dp0"
 if "%~1"=="" (
-  echo Usage: setup.cmd "PATH_TO_THE_EXTRACTED_PORTABLE_DIRECTORY"
+  echo Usage: setup.cmd "PATH_TO_THE_EXTRACTED_PORTABLE_DIRECTORY" [EMPTY_TRIAL_DIRECTORY]
   echo Select the folder containing manifest.json and runtime\python.exe.
   exit /b 2
 )
@@ -16,5 +15,9 @@ if not exist "%~1\runtime\python.exe" (
 )
 set "PYTHONDONTWRITEBYTECODE=1"
 set "PYTHONNOUSERSITE=1"
-"%~1\runtime\python.exe" -B "%~dp0scripts\bootstrap.py" "%~1"
+if "%~2"=="" (
+  "%~f1\runtime\python.exe" -X utf8 -B "%~dp0scripts\bootstrap.py" "%~f1\."
+) else (
+  "%~f1\runtime\python.exe" -X utf8 -B "%~dp0scripts\bootstrap.py" "%~f1\." "%~f2\."
+)
 exit /b %errorlevel%

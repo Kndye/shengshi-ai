@@ -28,12 +28,45 @@ cd shengshi-ai
 - 无须管理员、CUDA、额外 Python 或 npm 安装；`requirements.txt` 是原版依赖记录，不建议直接装进全局 Python。默认导入只取固定清单内的模型、运行库、课程素材和浏览器依赖，不复制旧项目、学生数据或应用源码。
 - 资源失败：确认拿到 **v1.86.43 原包**（清单指纹见 `scripts/bootstrap.py`），目录路径尽量短。如校验报差异，先移走报错的本地文件再重试。初次可直接从源码做下面的静态检查。
 
+## 离线试运行包（Windows x64）
+
+原版模型和运行库留在各自的电脑上。只向获授权的团队成员交接源码补丁 ZIP、提交号和 ZIP 的 SHA-256。制作端需要 Git 和 Python 3.10+，也可以使用已导入的 `.\runtime\python.exe`。
+
+在包含打包脚本的仓库中执行以下命令。输出文件必须尚不存在。
+
+```powershell
+python -B .\scripts\package_trial.py ".\dist\省实 AI 试运行.zip"
+```
+
+打包只读取当前提交 `HEAD` 中允许的应用源码、课程脚本与 L01–L24 课单、启动和校验文件、第三方说明。暂存区和工作区的修改都不会打进去。`trial-manifest.json` 记录提交号、相对路径与逐文件校验值。用同一 Python 环境、同一提交换文件名重复打包，两个 ZIP 的 SHA-256 应相同。
+
+试用端无须 Git、联网或另装 Python。核对 `Get-FileHash "D:\交接\省实 AI 试运行.zip" -Algorithm SHA256` 与交接的校验值一致后，在 PowerShell 中操作。原包、解压补丁、试运行目录三者要分开。解压用新目录，试运行目录可不存在或为空，预留约 4 GB。
+
+```powershell
+$original = "D:\原版\知觉AI便携版"
+$patch = "D:\省实 源码补丁"
+$trial = "D:\省实 试运行"
+Expand-Archive -LiteralPath "D:\交接\省实 AI 试运行.zip" -DestinationPath $patch -ErrorAction Stop
+& "$patch\setup.cmd" $original $trial
+if ($LASTEXITCODE -ne 0) { throw "试装失败，请先检查上方提示" }
+& "$trial\runtime\python.exe" -X utf8 -B "$trial\tests\smoke.py"
+if ($LASTEXITCODE -ne 0) { throw "冒烟检查失败，请保留输出排查" }
+& "$trial\dev.cmd"
+```
+
+- 安装会核对补丁各文件和原包 v1.86.43 清单指纹，按原清单逐个校验并复制 `runtime/`、`assets/`、`checkpoints/`、`static/courses/`、`static/samples/`、`static/vendor/`，全部成功才交付目标目录。损坏时换回完整的对应文件再试。补丁中没有 Git 历史、本机数据或配置；`.local/resources.ok` 在安装成功时创建，作品只写到试运行目录的 `.local/data/`。
+- 通用文生图引擎和权重由演示机另外准备，放在三个目录之外。配置样例和本机服务配置单独管理，均不打进补丁。原包自带的文本和视觉权重由安装命令恢复到试运行目录的 `checkpoints/`。
+- 复核 [首页](http://127.0.0.1:8001/) 与 [健康页](http://127.0.0.1:8001/api/health)，手写数字示例应首选 7。进入“神经网络与生成”第 16 课，按顺序运行三格 Python，核对实际输出。Ctrl+C 停止。换一个空目录重跑安装和检查即可复测，原版保持不变。
+
 ## 提交前验证
 
 ```powershell
 # 无模型也可运行，需系统 Python 3.10+ 和 Node.js（仅检查，不用于部署）
 python tests/check_source.py
 node tests/check_js.cjs
+
+# 临时 Git 仓库和合成资源验证打包、重复安装与失败清理，不会启动真实模型
+python -B tests/test_package_trial.py
 
 # 完整导入后：4 项检查，在临时目录训练一个小文本分类器，不写真实作品
 .\runtime\python.exe -X utf8 -B tests\smoke.py
