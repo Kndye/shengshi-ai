@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import sys
+from zipfile import BadZipFile, ZipFile
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -22,7 +23,7 @@ def digest(handle, destination=None):
     return sha.hexdigest()
 
 
-def restore(source, target, expected):
+def restore(open_source, target, expected):
     # Do not overwrite modified local assets or partially copied files.
     if target.exists():
         with target.open("rb") as current:
@@ -30,12 +31,12 @@ def restore(source, target, expected):
                 raise SystemExit(f"Local file differs, please move it aside: {target}")
         return False
     target.parent.mkdir(exist_ok=True, parents=True)
-    with source.open("rb") as stream:
+    with open_source() as stream:
         part = NamedTemporaryFile(dir=target.parent, delete=False, suffix=".tmp")
         try:
             with part:
                 if digest(stream, part) != expected:
-                    raise SystemExit(f"Invalid resource in portable app: {source}")
+                    raise SystemExit(f"Invalid resource in portable app: {target.name}")
             # Windows rename will not replace an existing file.
             os.rename(part.name, target)
         finally:
@@ -43,13 +44,7 @@ def restore(source, target, expected):
     return True
 
 
-def main():
-    if len(sys.argv) != 2:
-        raise SystemExit("Specify the directory containing the original manifest.json.")
-    source = Path(sys.argv[1]).resolve()
-    if source == ROOT or source in ROOT.parents or ROOT in source.parents:
-        raise SystemExit("Use separate directories for the source and the checkout.")
-    manifest = (source / "manifest.json").read_bytes()
+def install(manifest, open_resource):
     if hashlib.sha256(manifest).hexdigest() != PIN:
         raise SystemExit("Expected the original v1.86.43 manifest; no files copied.")
     files = json.loads(manifest)["files"]
@@ -61,14 +56,39 @@ def main():
         entries = [(k, v) for k, v in files.items() if k.startswith(prefix)]
         print(f"Verifying {prefix} ({len(entries)} files)", flush=True)
         for name, checksum in entries:
-            src, dest = source / name, ROOT / name
-            if not src.resolve().is_relative_to(source) or not dest.resolve().is_relative_to(ROOT):
+            dest = ROOT / name
+            if not dest.resolve().is_relative_to(ROOT):
                 raise SystemExit("Resource points outside the project: " + name)
-            copied += int(restore(src, dest, checksum))
+            copied += int(restore(lambda: open_resource(name), dest, checksum))
             checked += 1
     stamp.write_text(PIN + "\n", encoding="ascii")
     print(f"OK: {checked} resources verified; {copied} copied. Run dev.cmd.")
 
 
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("Specify the original v1.86.43 ZIP or extracted directory.")
+    source = Path(sys.argv[1]).resolve()
+    if source == ROOT or source in ROOT.parents or ROOT in source.parents:
+        raise SystemExit("Use separate locations for the source and the checkout.")
+    if source.is_dir():
+        def open_resource(name):
+            path = (source / name).resolve()
+            if not path.is_relative_to(source):
+                raise SystemExit("Resource points outside the portable app: " + name)
+            return path.open("rb")
+
+        install((source / "manifest.json").read_bytes(), open_resource)
+    else:
+        # Read only members listed in the pinned manifest. No extractall or app code.
+        with ZipFile(source) as archive:
+            prefix = "知觉AI便携版/"
+            install(archive.read(prefix + "manifest.json"),
+                    lambda name: archive.open(prefix + name))
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, BadZipFile, KeyError) as exc:
+        raise SystemExit(f"Cannot import the original v1.86.43 package: {exc}")
