@@ -62,6 +62,11 @@ class TrialTest(unittest.TestCase):
         with zipfile.ZipFile(second) as bundle:
             metadata = json.loads(bundle.read(bootstrap.TRIAL_MANIFEST))
             self.assertEqual(metadata["commit"], self.git("rev-parse", "HEAD"))
+            resources = metadata["external_resources"]
+            self.assertEqual(resources["version"], "v1.86.43")
+            self.assertEqual(resources["manifest_sha256"], bootstrap.PIN)
+            self.assertEqual(resources["groups"], list(bootstrap.GROUPS))
+            self.assertIn("scripts/preview.py", bundle.namelist())
             expected = bootstrap.TRIAL_FILES | {"app/main.py", "static/index.html",
                         "static/app.js", "static/lessons/L01.json", "static/lessons/L24.js"}
             self.assertEqual(set(metadata["files"]), expected)
@@ -102,6 +107,14 @@ class TrialTest(unittest.TestCase):
         override.start()
         self.addCleanup(override.stop)
 
+    def original_zip(self, skip=None):
+        path = self.home / "外部 资源.zip"
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for name, data in self.read_files(self.original).items():
+                if name != skip:
+                    bundle.writestr("知觉AI便携版/" + name, data)
+        return path
+
     def test_two_clean_installations(self):
         self.prepare_trial()
         put(self.kit, "app/extra.py", b"unlisted")
@@ -109,8 +122,8 @@ class TrialTest(unittest.TestCase):
         original = self.read_files(self.original)
         self.target.mkdir()
         second = self.home / "空 目录二"
-        for target in (self.target, second):
-            with patch.object(sys, "argv", ["bootstrap.py", str(self.original), str(target)]):
+        for source, target in ((self.original, self.target), (self.original_zip(), second)):
+            with patch.object(sys, "argv", ["bootstrap.py", str(source), str(target)]):
                 bootstrap.main()
         self.assertEqual(self.read_files(self.original), original)
         installed = self.read_files(self.target)
@@ -145,6 +158,13 @@ class TrialTest(unittest.TestCase):
                 bootstrap.main()
             self.assertEqual(resource.read_bytes(), b"edited")
             self.assertFalse((self.repo / ".local/resources.ok").exists())
+
+    def test_incomplete_zip_identifies_missing_resource(self):
+        self.prepare_trial()
+        incomplete = self.original_zip(skip="static/samples/digit.jpg")
+        with self.assertRaisesRegex(KeyError, "static/samples/digit.jpg"):
+            bootstrap.install_trial(incomplete, self.target)
+        self.assertFalse(self.target.exists())
 
     def test_broken_resource_or_patch_never_publishes(self):
         self.prepare_trial()

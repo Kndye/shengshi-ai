@@ -40,9 +40,16 @@ def build(root, output):
     files = committed_files(root, commit)
     manifest = {
         "commit": commit,
+        "external_resources": {
+            "package": "省实AI便携版-Windows64.zip",
+            "version": "v1.86.43",
+            "source": "向项目组单独领取",
+            "manifest_sha256": bootstrap.PIN,
+            "groups": bootstrap.GROUPS,
+        },
         "files": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()},
     }
-    files[bootstrap.TRIAL_MANIFEST] = json.dumps(manifest, sort_keys=True, indent=2).encode()
+    files[bootstrap.TRIAL_MANIFEST] = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode()
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as bundle:
         for name in sorted(files):
