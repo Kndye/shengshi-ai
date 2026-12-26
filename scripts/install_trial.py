@@ -13,8 +13,9 @@ TRIAL_MANIFEST = "trial-manifest.json"
 TRIAL_FILES = {"trial.cmd", "scripts/install_trial.py", "dev.cmd", "setup.cmd", "launch.py", "scripts/bootstrap.py",
                "scripts/preview.py", "tests/smoke.py", "THIRD_PARTY.md",
                "requirements-local.txt", "docs/local-install.md", "tests/local_trial.py"}
+# Keep member paths ASCII. macOS Info-ZIP 6 can misdecode UTF-8 filenames.
 OPTIONAL_FILES = {"requirements-images.txt", "docs/image-lab.md",
-                  "scripts/compare_prompt_images.py", "docs/动手实验课表.md"}
+                  "scripts/compare_prompt_images.py"}
 
 
 def trial_path(name):
