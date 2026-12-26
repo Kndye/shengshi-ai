@@ -49,3 +49,15 @@
 - **文本模型路由**：未配 `ZHIJUE_NOTICE_*` / `ZHIJUE_POEM_*` 本机文本服务；默认本机 Qwen2.5-1.5B 的路径有覆盖，9B 的实测数据来自 PR 作者（Apple M6），不是本机。
 - **摄像头/麦克风**：真实设备未授权、未测（相关测试用缺模型/拒绝权限/离线分支）。
 - **Windows 原版 ZIP 的 trial.cmd 导入**：`test_package_trial.py` 在 Windows 上通过；没有再用真实 v1.86.43 ZIP 走一遍 `trial.cmd`。
+
+## 用真实 v1.86.43 ZIP 跑 trial.cmd（端到端，2026-12-26）
+
+- 打包源码补丁（HEAD=101e921）：`python -B scripts\package_trial.py "E:\123\trial-test\省实 AI 试运行.zip"` → 2,639,252 字节，ZIP SHA-256 `52194962a18fcc7cb8bad1419c91f5ea02581318b55cd3ef6b98d40f0e35b540`。
+- 解压补丁到 `E:\123\trial-test\patch`，然后：
+  `E:\123\trial-test\patch\trial.cmd "D:\download\省实AI便携版-Windows64.zip" "E:\123\trial-test\trial"`
+  → **exit 0**，输出 `OK: Run dev.cmd in the installed directory.`，耗时 38.4 秒（系统 Python 3.13 直接读 ZIP）。
+- 试运行目录：`.local/resources.ok` 已生成；20,048 个文件 / 3,520.6 MB（runtime、checkpoints、assets、static/courses、static/samples、static/vendor 已从原包校验导入）。
+- `trial\runtime\python.exe -X utf8 -B trial\tests\smoke.py` → **4/4 OK**。
+- 起 trial 的 dev 服务（`launch.py --port 8021`，`ZHIJUE_DATA_DIR=trial\.local\data`）：`/api/health` 48/48，语言模型 available。
+- 对 8021 跑 playwright：`course_entry.cjs`（1366/767）OK、`studio_catalog.cjs`（1366/390）OK、`attention_draft.cjs`（1366/767 与存储不可用）OK。
+- 结论：真实 v1.86.43 ZIP → trial.cmd → smoke → 服务 → 浏览器测试 这条 Windows 端到端链路通过。
