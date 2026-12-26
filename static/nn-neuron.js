@@ -79,5 +79,7 @@
  function deactivate(){visual.deactivate();if(state.busy)stop('已离开本课，代码停止并清空变量。');active=false;root=null;}
  function suspend(){visual.pause();if(active&&state.busy)stop('页面离开前台，代码已停止，历史输出标过期。');}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});window.addEventListener('blur',suspend);window.addEventListener('pagehide',()=>python.stop());
- window.NNNeuronCourse={showOutline(element){state.view='outline';this.mount(element);},mount(element){root=element;active=true;bind();render();},deactivate,canLeave(){return true;},get active(){return active;}};
+ window.NNNeuronCourse={
+   showAttention(element){state.view='attention';this.mount(element);},
+   showOutline(element){state.view='outline';this.mount(element);},mount(element){root=element;active=true;bind();render();},deactivate,canLeave(){return true;},get active(){return active;}};
 })();
