@@ -634,7 +634,14 @@ function updateSamples() {
   $('samplesRow').replaceChildren(title);
   choices.forEach(([file, name]) => {
     const button = document.createElement('button'); button.className = 'sample-button'; button.dataset.sample = file;
-    const img = document.createElement('img'); img.src = '/static/samples/' + file; img.alt = ''; img.width = 26; img.height = 26;
+    const img = document.createElement('img'); img.alt = ''; img.width = 26; img.height = 26;
+    img.onerror = () => {
+      // A previous task's thumbnail can finish after the student switches tasks.
+      if (!button.isConnected) return;
+      button.remove();
+      if (!$('samplesRow').querySelector('button')) title.textContent = '没有本机示例图，请选择一张可用的图片。';
+    };
+    img.src = '/static/samples/' + file;
     button.append(img, document.createTextNode(name));
     button.addEventListener('click', () => loadSample(file));
     $('samplesRow').append(button);
