@@ -1,13 +1,39 @@
 """Local Python trial with isolated data. Optionally require an actual GGUF reply."""
+import os
 import re
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
-from smoke import ROOT, WorkshopChecks
+ROOT = Path(__file__).resolve().parents[1]
 
 
-class LocalTrial(WorkshopChecks, unittest.TestCase):
+class LocalTrial(unittest.TestCase):
     require_gguf = False
+
+    @classmethod
+    def setUpClass(cls):
+        work = tempfile.TemporaryDirectory(prefix="smoke-")
+        cls.addClassCleanup(work.cleanup)
+        os.environ["ZHIJUE_DATA_DIR"] = work.name
+        sys.path.insert(0, str(ROOT))
+        from fastapi.testclient import TestClient
+        from app.main import app
+        from app.workshop import DATA_ROOT
+        if Path(work.name).resolve() != DATA_ROOT or any(DATA_ROOT.joinpath("workshops").iterdir()):
+            raise RuntimeError("Expected an empty isolated workshop directory.")
+        cls.client = TestClient(app)
+        cls.addClassCleanup(cls.client.close)
+
+    def check_json(self, response):
+        self.assertEqual(response.status_code, 200, response.text[:300])
+        return response.json()
+
+    def test_workshop(self):
+        # Keep a single training recipe for the portable and local acceptance paths.
+        import smoke
+        smoke.AppSmokeTest.test_workshop(self)
 
     def test_home_and_api(self):
         page = self.client.get("/")

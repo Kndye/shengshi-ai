@@ -12,6 +12,7 @@ from pathlib import Path
 # Windows embeddable Python does not put the script directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bootstrap
+import install_trial
 
 
 def committed_files(root, commit):
@@ -19,15 +20,15 @@ def committed_files(root, commit):
     # Read blobs from the commit, never the working directory or staging area.
     optional = subprocess.check_output(
         ["git", "ls-tree", "-r", "-z", "--name-only", commit, "--",
-         *sorted(bootstrap.OPTIONAL_FILES)], cwd=root).decode("utf-8").split("\0")
+         *sorted(install_trial.OPTIONAL_FILES)], cwd=root).decode("utf-8").split("\0")
     archive = subprocess.check_output(
         ["git", "archive", "--format=tar", commit, "--", "app", "static",
-         "scripts/package_trial.py", *sorted(bootstrap.TRIAL_FILES),
-         *sorted(bootstrap.OPTIONAL_FILES.intersection(optional))], cwd=root)
+         "scripts/package_trial.py", *sorted(install_trial.TRIAL_FILES),
+         *sorted(install_trial.OPTIONAL_FILES.intersection(optional))], cwd=root)
     files = {}
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
         for item in source:
-            if not bootstrap.trial_path(item.name):
+            if not install_trial.trial_path(item.name):
                 continue
             if not item.isfile():
                 raise SystemExit("Not a regular source file: " + item.name)
@@ -35,7 +36,7 @@ def committed_files(root, commit):
             if item.name.endswith(".cmd"):
                 data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
             files[item.name] = data
-    bootstrap.check_trial_files(files)
+    install_trial.check_trial_files(files)
     return files
 
 
@@ -59,7 +60,7 @@ def build(root, output):
         },
         "files": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()},
     }
-    files[bootstrap.TRIAL_MANIFEST] = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode()
+    files[install_trial.TRIAL_MANIFEST] = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode()
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as bundle:
         for name in sorted(files):
