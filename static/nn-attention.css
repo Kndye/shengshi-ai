@@ -2,3 +2,8 @@
 @media(max-width:1000px){.nna16-visual{padding:18px}.nna16-three{gap:12px}.nna16-projection-card{padding:12px}.nna16-textbook .ml-table td,.nna16-textbook .ml-table th{padding:9px 6px}.nna16-block{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.nna16-two,.nna16-three{grid-template-columns:1fr}.nna16-comparison,.nna16-attention-table,.nna16-projections{font-size:11px!important}.nna16-token-cards{gap:10px}.nna16-projection-card{padding:16px}}
 @media(max-width:650px){.nna16-visual{padding:14px}.nna16-derivation{padding:14px}.nna16-student-fields{grid-template-columns:1fr;gap:0}.nna16-equation{padding:12px;font-size:13px}.nna16-visual .course-actions button{font-size:12px}.nna16-textbook .ml-table{font-size:11px}.nna16-textbook .ml-table td,.nna16-textbook .ml-table th{padding:8px 4px}.nna16-token-cards>div{padding:14px 6px}.nna16-token-cards span{font-size:10px}.nna16-token-cards b{font-size:19px}.nna16-block,.nna16-heads>div{grid-template-columns:1fr}.nna16-attention-table,.nna16-projections,.nna16-comparison{font-size:10px!important}.nna16-textbook table button{font-size:inherit}.nna16-connections{font-size:15px}}
+.nna16-draft{padding:14px 18px;background:#f6f2fb;border-radius:10px}
+.nna16-draft .course-actions{margin:0 0 8px}
+.nna16-draft label{display:flex;align-items:center;gap:8px;margin-right:auto;cursor:pointer;font-weight:600;color:#58446d}
+.nna16-draft input{width:18px;height:18px;accent-color:#795095}
+.nna16-draft small{color:#655572}

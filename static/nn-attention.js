@@ -51,9 +51,91 @@
  }
  const reflectionLabels=C.reflection;
  const studentLabels={name:'姓名',classroom:'班级',number:'学号'};
+ // 题目或顺序变化时更新版本。草稿状态与导出的作答、运行记录分开。
+ const draftKey='shengshi.nn-attention.reflection',draftVersion=1;
+ const answerKeys=Object.keys(reflectionLabels);
+ const draft={keep:false,pending:null,notice:''};
+ function readDraft(){
+   draft.pending=null;
+   draft.notice='';
+   try{
+     const raw=localStorage.getItem(draftKey);
+     if(raw===null)return;
+     let data;
+     try{data=JSON.parse(raw);}catch{}
+     if(data?.version===draftVersion&&Array.isArray(data.answers)&&data.answers.length===answerKeys.length&&data.answers.every(v=>typeof v==='string')){
+       draft.pending=data.answers;
+       return;
+     }
+     localStorage.removeItem(draftKey);
+     draft.notice='已清除版本不符或损坏的本课草稿。';
+   }catch{draft.notice='无法读取本机草稿，仍可在本页作答、保存说明和下载。';}
+ }
+ function writeDraft(){
+   const answers=answerKeys.map(k=>state.reflection[k]);
+   try{
+     if(draft.keep&&answers.some(v=>v.trim())){
+       localStorage.setItem(draftKey,JSON.stringify({version:draftVersion,answers}));
+       draft.notice='三题文字已保留在当前浏览器。取消勾选会删除本机草稿，保留本页作答。';
+     }else{
+       localStorage.removeItem(draftKey);
+       draft.pending=null;
+       draft.notice=draft.keep?'输入作答后将自动保留草稿。':'本机草稿已清除。';
+     }
+   }catch{
+     draft.notice=draft.keep?'无法保留最新草稿，请及时保存说明并下载。':'无法清除本机草稿，换人前请清除此网站的浏览器数据。';
+     draft.keep=false;
+   }
+   paintDraft();
+ }
+ function paintDraft(){
+   const keep=$('nna16KeepDraft'),pending=!!draft.pending;
+   keep.checked=draft.keep;
+   keep.disabled=pending;
+   $('nna16DraftJump').hidden=$('nna16DraftRestore').hidden=!pending;
+   $('nna16DraftClear').textContent=pending?'清除本机草稿':'换人清空作答和草稿';
+   const status=$('nna16DraftStatus');
+   const text=draft.notice||(pending?'此浏览器有一份本课草稿。可以恢复并继续保留，或清除旧草稿。':'默认仅在本页保留作答，刷新会清空。');
+   if(status.textContent!==text)status.textContent=text;
+ }
+ function draftControls(){
+   return `<div class="nna16-draft"><div class="course-actions">
+     <label><input id="nna16KeepDraft" type="checkbox" autocomplete="off" aria-describedby="nna16DraftHelp nna16DraftStatus">在这台电脑保留草稿</label>
+     ${button('draft-restore','恢复草稿并继续保留','id="nna16DraftRestore" hidden')}
+     ${button('draft-clear','换人清空作答和草稿','id="nna16DraftClear"')}
+   </div><small id="nna16DraftHelp">只保留三题文字，不含下方个人信息、代码或输出。共用电脑请在离开前清空。</small>
+   <small id="nna16DraftStatus" role="status"></small></div>`;
+ }
+ function restoreDraft(){
+   if(!draft.pending)return;
+   const r=state.reflection;
+   if(answerKeys.some(k=>r[k])&&!window.confirm('恢复草稿会覆盖本页三题的作答，是否继续？'))return;
+   answerKeys.forEach((k,i)=>{r[k]=draft.pending[i];});
+   r.saved=null;
+   draft.pending=null;
+   draft.keep=true;
+   draft.notice='草稿已恢复，将继续保留修改。下载前请重新保存说明。';
+   drawReflection();
+   $('nna16Answer-'+answerKeys[0]).focus();
+ }
+ function clearDraft(){
+   if(!draft.pending){
+     const r=state.reflection;
+     for(const k of answerKeys)r[k]='';
+     for(const k of Object.keys(studentLabels))r.student[k]='';
+     r.saved=null;
+     drawReflection();
+   }
+   draft.keep=false;
+   writeDraft();
+   $('nna16KeepDraft').focus();
+ }
  function savedReflection(){const r=state.reflection;return !!(r.saved&&Object.keys(reflectionLabels).every(k=>r[k]===r.saved[k])&&Object.keys(studentLabels).every(k=>r.student[k]===r.saved.student[k]));}
  function reflectionStatus(text){const n=$('nna16ReflectionState');if(n)n.textContent=text;}
- function drawReflection(){$('nna16Reflection').innerHTML=`<section class="nna16-note" aria-labelledby="nna16ReflectionTitle"><h3 id="nna16ReflectionTitle">用自己的话解释本课</h3><p class="nna16-response-intro">请独立作答，写出理由或计算过程；暂时不懂可以写出具体疑问。先保存，再下载TXT交给老师。记录只在本页保留，刷新会清空，请及时下载。</p><div class="nna16-student-fields">${Object.entries(studentLabels).map(([k,label])=>`<label for="nna16Student-${k}" class="course-field">${label}（选填）<input type="text" id="nna16Student-${k}" data-nna16-student="${k}" value="${esc(state.reflection.student[k])}" autocomplete="off" maxlength="80"></label>`).join('')}</div>${Object.entries(reflectionLabels).map(([k,label])=>`<label for="nna16Answer-${k}" class="course-field nna16-response-question">${esc(label)}<textarea id="nna16Answer-${k}" data-nna16-reflection="${k}" rows="4" placeholder="写下你的判断、计算过程或具体疑问" aria-describedby="nna16ReflectionState">${esc(state.reflection[k])}</textarea></label>`).join('')}<div class="course-actions">${button('reflection-save','保存这份说明')}</div><p id="nna16ReflectionState" role="status">${savedReflection()?'已保存这份说明，可以下载TXT交给老师。':state.reflection.saved?'回答或学生信息有未保存的修改，请重新保存。':'尚未保存。完成三道题后点击“保存这份说明”，再下载学习记录TXT。'}</p></section>`;}
+ function drawReflection(){$('nna16Reflection').innerHTML=`<section class="nna16-note" aria-labelledby="nna16ReflectionTitle"><h3 id="nna16ReflectionTitle">用自己的话解释本课</h3><p class="nna16-response-intro">请独立作答，写出理由或计算过程；暂时不懂可以写出具体疑问。先保存，再下载TXT交给老师。</p>${draftControls()}<div class="nna16-student-fields">${Object.entries(studentLabels).map(([k,label])=>`<label for="nna16Student-${k}" class="course-field">${label}（选填）<input type="text" id="nna16Student-${k}" data-nna16-student="${k}" value="${esc(state.reflection.student[k])}" autocomplete="off" maxlength="80"></label>`).join('')}</div>${Object.entries(reflectionLabels).map(([k,label])=>`<label for="nna16Answer-${k}" class="course-field nna16-response-question">${esc(label)}<textarea id="nna16Answer-${k}" data-nna16-reflection="${k}" autocomplete="off" rows="4" placeholder="写下你的判断、计算过程或具体疑问" aria-describedby="nna16ReflectionState"></textarea></label>`).join('')}<div class="course-actions">${button('reflection-save','保存这份说明')}</div><p id="nna16ReflectionState" role="status">${savedReflection()?'已保存这份说明，可以下载TXT交给老师。':state.reflection.saved?'回答或学生信息有未保存的修改，请重新保存。':'尚未保存。完成三道题后点击“保存这份说明”，再下载学习记录TXT。'}</p></section>`;
+   for(const k of answerKeys)$('nna16Answer-'+k).value=state.reflection[k];
+   paintDraft();
+ }
  function saveReflection(){const r=state.reflection,keys=Object.keys(reflectionLabels),missing=keys.find(k=>!r[k].trim());root.querySelectorAll('[data-nna16-reflection]').forEach(n=>n.removeAttribute('aria-invalid'));if(missing){reflectionStatus('请先填写第'+(keys.indexOf(missing)+1)+'题；不确定可以写出具体疑问，再保存这份说明。');const n=root.querySelector('[data-nna16-reflection="'+missing+'"]');n.setAttribute('aria-invalid','true');n.focus();return;}r.saved={...Object.fromEntries(keys.map(k=>[k,r[k]])),student:{...r.student},savedAt:new Date().toISOString()};reflectionStatus('已保存这份说明，可以下载TXT交给老师。');}
  function savedAnswers(){const record=state.reflection.saved;return record?Object.entries(reflectionLabels).map(([key,question])=>({question,answer:record[key]})):[];}
  function responseMarkdown(){const r=state.reflection,record=r.saved||r;return '## 用自己的话解释本课\n\n'+(r.saved?(savedReflection()?'以下为已保存的回答。':'以下为上次已保存的回答；页面另有未保存修改。'):'以下为尚未保存的草稿。')+'\n\n'+Object.entries(studentLabels).map(([k,label])=>label+'：'+(record.student[k]||'未填写')).join('\n\n')+'\n\n'+Object.entries(reflectionLabels).map(([k,label])=>'### '+label+'\n\n学生回答：\n\n'+(record[k]||'尚未作答')).join('\n\n');}
@@ -63,19 +145,33 @@
  function notebook(){const out=[];C.chapters.forEach((chapter,i)=>{out.push({cell_type:'markdown',metadata:{},source:[chapterMarkdown(chapter)+'\n']});for(const c of state.cells.filter(c=>c.chapter===i)){out.push({cell_type:'markdown',metadata:{},source:[`### ${c.title}\n\n${c.task}\n\n${c.explain}\n\n状态：${c.status}${c.stale?'；历史输出已过期':''}\n`]});out.push({cell_type:'code',metadata:{shengshi:{stale:c.stale,status:c.status}},source:c.source.split('\n').map((s,j,a)=>s+(j<a.length-1?'\n':'')),execution_count:c.execution,outputs:K.snapshot(c.outputs)});}});out.push({cell_type:'markdown',metadata:{},source:[responseMarkdown()+'\n']});out.push({cell_type:'markdown',metadata:{},source:['## 我的学习记录\n\n### 可核对的运行记录\n\n```json\n'+JSON.stringify(evidence(),null,2)+'\n```\n']});return {nbformat:4,nbformat_minor:5,metadata:{kernelspec:{display_name:'Python 3',language:'python',name:'python3'},language_info:{name:'python',version:'3.12'},shengshi:{course:'神经网络与生成 / 注意力与Transformer怎样联系上下文？',evidence:evidence()}},cells:out.map((c,i)=>({id:'nna16-'+i,...c}))};}
  function download(kind,filename){const body=kind==='notebook'?JSON.stringify(notebook(),null,2):'\ufeff'+textRecord(),url=URL.createObjectURL(new Blob([body],{type:kind==='notebook'?'application/x-ipynb+json':'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=filename||'注意力与Transformer怎样联系上下文-我的Notebook.ipynb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function runChecked(ids,reset=false){if(state.busy)return;if(ids.length===1){const c=cell(ids[0]),missing=c.requires.find(id=>{const r=cell(id);return r.execution===null||r.stale||r.status!=='运行完成';});if(missing){const text='请先运行'+cell(missing).title+'，再运行本格。';runNotice(c.id,text,true,missing);message(text,true);return;}}run(ids,reset);}
- function render(){if(!active||!root)return;root.innerHTML=`<div class="course-lesson-top"><div><p class="course-kicker">神经网络与生成 / 第16课 · 讲义与短Python</p><h1 id="nna16Title" tabindex="-1">${esc(C.title)}</h1></div>${button('back','课程路线')}</div><div class="ml-reading-intro"><p><b>本课问题：一个位置怎样汇总其他位置的信息，形成结合上下文的表示？</b></p><p>用三个词和小矩阵，算清一次注意力，再联系位置、遮挡和Transformer结构。28行短Python核对实际结果。</p></div><nav class="ml-chapter-nav" aria-label="第16课章节">${C.chapters.map((c,i)=>`<a href="#nna16Chapter-${i}">${String(i+1).padStart(2,'0')} ${esc(c.short)}</a>`).join('')}</nav><article class="ml-textbook nna16-textbook">${C.chapters.map((c,i)=>`<section class="ml-chapter" id="nna16Chapter-${i}"><header><span class="course-tag">${String(i+1).padStart(2,'0')} · 建议${c.duration}</span><h2>${esc(c.title)}</h2></header>${c.html}</section>`).join('')}</article><details class="course-teacher"><summary>教师说明</summary><p>五节45分钟。三词学生/阅读或整理/图书，X人为二维；WQ[[1,0],[1,1]]、WK[[1,1],[0,1]]、WV[[1,0],[.5,1]]，共12投影权重无偏置；本课新表不是前课训练成果。每词x可查看QKV完整2分量计算。默认图书q(1,1)，点积2/3/1、除√2，权重约.283995/.575975/.140029，z(1.217973,.716005)；整理上下文z(.735673,.380015)。四阶段匹配/Softmax/贡献/汇总逐步显示，可选真实查询行与来源，双向无位置，非余弦、权重非答案置信，输出非类别。√dk方差解释含独立/均值0方差1近似假设；矩阵尺寸明确。上下文对照同词x/q不变而k/v变。无位置双向注意力对同步排列等变，前两词交换后末词z不变；人为位置P演示(.2/.4)可区分。因果遮挡独立，先未来−∞再softmax，未来权重0、自己可见，末词无未来不强求变化。Transformer结构采用后归一化、两个残差与LN、FFN、注意力输出投影，多头各自参数，均概念图非完整执行。三格28行NumPy真实前向，无helper/前课依赖，causal开关和query可改，图代码独立。后台/离开停动画和代码、减少动态完成、菜单保留刷新清空。三题主动保存、TXT无代码、Notebook完整推导/实际输出/QKV与遮挡位置快照，本地资源无需客户端Python。</p></details>`;
+ function render(){if(!active||!root)return;root.innerHTML=`<div class="course-lesson-top"><div><p class="course-kicker">神经网络与生成 / 第16课 · 讲义与短Python</p><h1 id="nna16Title" tabindex="-1">${esc(C.title)}</h1></div>${button('back','课程路线')}</div><div class="ml-reading-intro"><p><b>本课问题：一个位置怎样汇总其他位置的信息，形成结合上下文的表示？</b></p><p>用三个词和小矩阵，算清一次注意力，再联系位置、遮挡和Transformer结构。28行短Python核对实际结果。</p>${button('draft-jump','有本机草稿，前往恢复或清除','id="nna16DraftJump" hidden')}</div><nav class="ml-chapter-nav" aria-label="第16课章节">${C.chapters.map((c,i)=>`<a href="#nna16Chapter-${i}">${String(i+1).padStart(2,'0')} ${esc(c.short)}</a>`).join('')}</nav><article class="ml-textbook nna16-textbook">${C.chapters.map((c,i)=>`<section class="ml-chapter" id="nna16Chapter-${i}"><header><span class="course-tag">${String(i+1).padStart(2,'0')} · 建议${c.duration}</span><h2>${esc(c.title)}</h2></header>${c.html}</section>`).join('')}</article><details class="course-teacher"><summary>教师说明</summary><p>五节45分钟。三词学生/阅读或整理/图书，X人为二维；WQ[[1,0],[1,1]]、WK[[1,1],[0,1]]、WV[[1,0],[.5,1]]，共12投影权重无偏置；本课新表不是前课训练成果。每词x可查看QKV完整2分量计算。默认图书q(1,1)，点积2/3/1、除√2，权重约.283995/.575975/.140029，z(1.217973,.716005)；整理上下文z(.735673,.380015)。四阶段匹配/Softmax/贡献/汇总逐步显示，可选真实查询行与来源，双向无位置，非余弦、权重非答案置信，输出非类别。√dk方差解释含独立/均值0方差1近似假设；矩阵尺寸明确。上下文对照同词x/q不变而k/v变。无位置双向注意力对同步排列等变，前两词交换后末词z不变；人为位置P演示(.2/.4)可区分。因果遮挡独立，先未来−∞再softmax，未来权重0、自己可见，末词无未来不强求变化。Transformer结构采用后归一化、两个残差与LN、FFN、注意力输出投影，多头各自参数，均概念图非完整执行。三格28行NumPy真实前向，无helper/前课依赖，causal开关和query可改，图代码独立。后台/离开停动画和代码、减少动态完成、菜单保留，刷新后仅可恢复主动保留的三题文字。三题主动保存、TXT无代码、Notebook完整推导/实际输出/QKV与遮挡位置快照，本地资源无需客户端Python。</p></details>`;
  $('nna16PythonControls').innerHTML=`<section class="ml-toolbar" aria-label="Python运行控制">${button('all','按顺序运行本课代码')}${button('restart-all','清空变量并从头运行本课代码')}${button('stop','停止运行')}${button('reset','只清空Python变量')}${button('restore',state.restoreArmed?'确认恢复初始代码与输出':'恢复本课初始代码')}<p id="nna16Status" role="status">${esc(state.message)}</p><small>参考图表供阅读；下方只显示当前代码实际运行的输出。</small></section>`;
  for(const c of state.cells){root.querySelector(`[data-nna16-code-slot="${c.id}"]`).innerHTML=codeCard(c);paintOutput(c);if(c.notice)runNotice(c.id,c.notice.text,c.notice.error,c.notice.destination);}root.querySelectorAll('[data-tex]').forEach(n=>window.katex?.render(n.dataset.tex,n,{displayMode:true,throwOnError:false,strict:'ignore'}));visual.mount(root);drawReflection();controls();}
  function bind(){if(bound.has(root))return;bound.add(root);
- root.addEventListener('input',e=>{if(!active)return;const n=e.target,id=n.dataset.nna16Code;if(id){const c=cell(id);c.source=n.value;if(c.execution!==null){c.stale=true;c.status='代码已修改，尚未重新运行';paintOutput(c);}markLater(id);message('代码已修改，请重跑本格及依赖格。');}const k=n.dataset.nna16Reflection,studentKey=n.dataset.nna16Student;if(k){state.reflection[k]=n.value;n.removeAttribute('aria-invalid');}if(studentKey)state.reflection.student[studentKey]=n.value;if(k||studentKey)reflectionStatus(savedReflection()?'内容与已保存说明一致，可以下载TXT。':'回答或学生信息已修改，请重新保存这份说明后再下载TXT。');});
+ root.addEventListener('input',e=>{if(!active)return;const n=e.target,id=n.dataset.nna16Code;if(id){const c=cell(id);c.source=n.value;if(c.execution!==null){c.stale=true;c.status='代码已修改，尚未重新运行';paintOutput(c);}markLater(id);message('代码已修改，请重跑本格及依赖格。');}const k=n.dataset.nna16Reflection,studentKey=n.dataset.nna16Student;if(k){state.reflection[k]=n.value;if(draft.keep)writeDraft();n.removeAttribute('aria-invalid');}if(studentKey)state.reflection.student[studentKey]=n.value;if(k||studentKey)reflectionStatus(savedReflection()?'内容与已保存说明一致，可以下载TXT。':'回答或学生信息已修改，请重新保存这份说明后再下载TXT。');});
+ root.addEventListener('change',e=>{
+   if(!active||e.target.id!=='nna16KeepDraft'||draft.pending)return;
+   draft.keep=e.target.checked;
+   writeDraft();
+ });
  root.addEventListener('keydown',e=>{if(!active)return;const n=e.target,id=n.dataset.nna16Code;if(id&&e.ctrlKey&&e.key==='Enter'){e.preventDefault();runChecked([id]);}if(id&&e.key==='Tab'){e.preventDefault();const a=n.selectionStart,b=n.selectionEnd;n.value=n.value.slice(0,a)+'    '+n.value.slice(b);n.selectionStart=n.selectionEnd=a+4;n.dispatchEvent(new Event('input',{bubbles:true}));}});
  root.addEventListener('click',e=>{if(!active)return;const n=e.target.closest('[data-nna16-action]');if(!n||n.disabled)return;const a=n.dataset.nna16Action;if(a==='back'){window.Courses.showNeuralOutline();return;}
  if(a==='run')runChecked([n.dataset.cell]);if(a==='all'||a==='restart-all')runChecked(state.cells.map(c=>c.id),a==='restart-all');if(a==='stop')stop();if(a==='reset')stop('Python变量已清空，历史输出标过期。');if(a==='run-help'){const target=$('nna16Cell-'+n.dataset.destination);if(target?.closest('details'))target.closest('details').open=true;target?.scrollIntoView?.({block:'start'});target?.querySelector('[data-nna16-action="run"]')?.focus?.({preventScroll:true});}
  if(a==='restore'){if(!state.restoreArmed){state.restoreArmed=true;n.textContent='确认恢复初始代码与输出';message('再次点击恢复代码和输出，已填说明保留。');return;}stop();state.cells=fresh();state.restoreArmed=false;state.message='代码已恢复，已填说明保留。';render();}
+ if(a==='draft-jump')$('nna16DraftRestore').focus();
+ if(a==='draft-restore')restoreDraft();
+ if(a==='draft-clear')clearDraft();
  if(a==='reflection-save')saveReflection();if(a==='download')download('notebook');if(a==='notes-download')downloadResponses();
  });}
  function deactivate(){visual.deactivate();if(state.busy)stop('已离开本课，代码停止并清空变量。');active=false;root=null;}
  function suspend(){visual.pause();if(active&&state.busy)stop('页面离开前台，代码已停止，历史输出标过期。');}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});window.addEventListener('blur',suspend);window.addEventListener('pagehide',()=>python.stop());
- window.NNAttentionCourse={mount(element){root=element;active=true;bind();render();},deactivate,canLeave(){return true;},get active(){return active;}};
+ window.addEventListener('storage',e=>{
+   if(e.key!==draftKey&&e.key!==null)return;
+   draft.keep=false;
+   readDraft();
+   if(active)paintDraft();
+ });
+ window.NNAttentionCourse={mount(element){root=element;active=true;if(!draft.keep)readDraft();bind();render();},deactivate,canLeave(){return true;},get active(){return active;}};
 })();
