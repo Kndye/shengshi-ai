@@ -69,6 +69,10 @@ async function check(browser, viewport, mode) {
   assert.equal(await text('surfStart'), '再冲一次');
   await page.click('#surfStart');
   assert.equal(await text('surfPhase'), '键盘操控中');
+  await page.route('**/samples/street.jpg', route => route.abort());
+  await page.evaluate(() => window.ExperienceNavigation.openTask('detect'));
+  await page.locator('#samplesRow').filter({hasText:'没有本机示例图'}).waitFor();
+  assert.equal(await page.locator('#samplesRow .sample-button').count(), 0);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(viewport.width, mode, 'OK: course entry, keyboard play, pause, result and replay');

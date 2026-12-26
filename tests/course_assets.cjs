@@ -33,6 +33,7 @@ async function check(browser, viewport) {
     await route.continue();
   });
   await page.route('**' + content + '*', route => route.abort(), {times: 1});
+  await page.route('**/vendor/katex-*/katex.min.js*', route => route.abort());
   await page.goto(site);
   const deferred = await page.locator('template[data-course-module]').evaluateAll(templates =>
     templates.flatMap(t => [...t.content.children].map(e =>
@@ -68,6 +69,11 @@ async function check(browser, viewport) {
       await lessons.nth(i).press('Enter');
       const heading = page.locator('#coursesPage .course-lesson-top h1');
       visited.add(await heading.innerText());
+      if (series === 'neural' && i === 15) {
+        const formula = page.locator('#coursesPage [data-tex]').first();
+        assert.ok(await formula.evaluate(el => el.matches(':empty') && el.dataset.tex.length > 0 &&
+          !['none', 'normal', '""'].includes(getComputedStyle(el, '::before').content)));
+      }
       assert.ok(await page.locator('#coursesPage .ml-code-card').count() > 0);
       await back.press('Enter');
     }

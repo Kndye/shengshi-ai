@@ -1707,7 +1707,7 @@
               </div>
               <p class="doodle-guide" id="doodleGuide" hidden>试着画：太阳 · 苹果 · 雨伞 · 房子 · 自行车。画大一些，只画轮廓，先从简单物品开始。</p>
               <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
-              <div class="samples-row" id="samplesRow"><span>没有图片？试试</span><button class="sample-button" data-sample="street.jpg"><img src="/static/samples/street.jpg" alt="" width="26" height="26">街景</button></div>
+              <div class="samples-row" id="samplesRow" hidden></div>
               <div class="threshold-setting" id="thresholdSetting" hidden><label for="threshold">置信度阈值</label><input type="range" id="threshold" min="10" max="90" value="35"><output id="thresholdValue" for="threshold">35%</output></div>
               <button class="primary-button" id="inferButton" disabled><span data-icon="sparkles"></span><span id="inferButtonLabel">开始识别</span><span data-icon="arrow-right"></span></button>
               <p class="privacy-note"><span data-icon="shield"></span>图片仅在本机处理，不会上传到互联网</p>
