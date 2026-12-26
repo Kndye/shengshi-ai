@@ -1,0 +1,71 @@
+"""Check clean-clone preview and resource import with no external packages."""
+import hashlib
+import http.client
+import json
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import bootstrap
+import preview
+
+
+class Onboarding(unittest.TestCase):
+    def test_preview_is_static_only(self):
+        server = preview.ThreadingHTTPServer(("127.0.0.1", 0), preview.Preview)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        with patch.object(preview.Preview, "log_message"):
+            for path, status in [("/", 200), ("/static/app.js?v=1", 200),
+                                 ("/api/health", 503), ("/README.md", 404),
+                                 ("/static/../scripts/preview.py", 404)]:
+                with self.subTest(path=path):
+                    conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                    try:
+                        conn.request("GET", path, headers={"Connection": "close"})
+                        res = conn.getresponse()
+                        self.assertEqual(res.status, status)
+                        body = res.read()
+                        if path == "/":
+                            self.assertIn("静态预览", body.decode())
+                    finally:
+                        conn.close()
+
+    def test_import_only_pinned_resources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "checkout"
+            source = Path(tmp) / "原版.zip"
+            name = "assets/example.txt"
+            sha = hashlib.sha256(b"example").hexdigest()
+            manifest = json.dumps({"files": {name: sha, "app/main.py": sha}}).encode()
+            with ZipFile(source, "w") as z:
+                for key, data in [("manifest.json", manifest), (name, b"example"),
+                                  ("app/main.py", b"example"), ("data/private", b"private")]:
+                    z.writestr("知觉AI便携版/" + key, data)
+            with patch.object(bootstrap, "ROOT", root), patch.object(sys, "argv", ["setup", str(source)]):
+                with self.assertRaisesRegex(SystemExit, "manifest"):
+                    bootstrap.main()
+                self.assertFalse(root.exists())
+                root.mkdir()
+                with patch.object(bootstrap, "PIN", hashlib.sha256(manifest).hexdigest()):
+                    bootstrap.main()
+                    self.assertEqual((root / name).read_bytes(), b"example")
+                    self.assertFalse((root / "app").exists())
+                    self.assertFalse((root / "data").exists())
+                    (root / name).write_bytes(b"local")
+                    with self.assertRaisesRegex(SystemExit, "differs"):
+                        bootstrap.main()
+                    self.assertEqual((root / name).read_bytes(), b"local")
+                    self.assertFalse((root / ".local/resources.ok").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

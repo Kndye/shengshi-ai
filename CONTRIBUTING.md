@@ -1,43 +1,49 @@
-# 协作约定
+# 参与项目
 
-1. 从 [任务看板](docs/任务看板.md) 点进 [GitHub Issue](https://github.com/xnftrone/shengshi-ai/milestone/1)，在原单留言认领，进度和阻塞只记在该单。D1 是实际开工日，D 列是目标完成日。课单可以先写，前置接口接通后再联调。
-2. 从最新 main 建分支，一次只改一个功能；仅涉及独立课单的相邻小任务可以合并提交，每单注明对应结果。不要直接改原便携版、上传模型、测试照片、录音、作业、凭据或整套便携包。新增主线课单放在 `static/lessons/Lxx.json`；`static/courses/` 是原版只读素材区，默认忽略。
-3. 先复现，再修改，再验证。按 README 运行静态检查；完整环境再运行冒烟测试。网页改动在至少两种窗口宽度人工验证。教材公式同时附手算结果、实际程序结果和适用条件。
-4. `git diff --cached` 核对范围，提交后按模板写清“改了什么、如何重现、验证结果、已知限制”。在 PR 描述中写 `Closes #编号`，多项逐行列出，缺关键实机结果先标草稿。不要用大规模格式化淹没实际改动。
+1. 从[任务入口](docs/任务看板.md)找到感兴趣的 Issue，查看评论和依赖。留言认领，例如「我接这一项，先做……，需要和 #编号 对齐……」。如果暂时做不了，说明阻塞或让出任务。
+2. 目标和验证方式写在 Issue 里。页面、题材、模型、框架、运行方式由贡献者决定。想改目标、拆任务或改公共接口时，在原单与相关同学商量。没有合适任务可以[直接提议](https://github.com/xnftrone/shengshi-ai/issues/new/choose)。
+3. 先读 [README](README.md) 选择静态预览或完整环境。从上游最新的 `main` 开分支，完成后提交 PR。PR 说明实际做了什么、怎样复现，还有什么没验证。
 
-## 没有写入权限：用 Fork 提交
+## 用 Fork 提交
 
-公开期间先 Fork [项目仓库](https://github.com/xnftrone/shengshi-ai)，克隆自己的副本。首次添加上游后，从上游最新版本建分支：
+先 [Fork 仓库](https://github.com/xnftrone/shengshi-ai/fork)，把下方用户名、分支名和文件名换成自己的。已有克隆就跳过前两行；`upstream` 只添加一次。
 
 ```powershell
+git clone https://github.com/你的用户名/shengshi-ai.git
+cd shengshi-ai
 git remote add upstream https://github.com/xnftrone/shengshi-ai.git
 git fetch upstream
-git switch -c fix/web-02-course-links upstream/main
-```
+git switch -c fix/course-links upstream/main
 
-按下方的添加、检查、提交和推送命令把分支推到自己的 origin，再向 `xnftrone/shengshi-ai:main` 发起 PR。不要把便携包、作业或个人信息发到公开 Issue。
-
-## 已有团队仓库写入权限
-
-```powershell
-git switch main
-git pull --ff-only origin main
-git switch -c fix/web-02-course-links
-# 修改后，只添加实际改动的文件
+# 修改并验证后，按实际文件提交
 git add -- static/courses.js
 git diff --cached
-git commit -m "fix(WEB-02): restore lesson anchors on reload"
+git commit -m "修复课程链接"
 git push -u origin HEAD
 ```
 
-通过合并请求进入 main。若从离线包开始，`snapshot` 仅指向本地文件，不能当团队服务器。得到团队地址后用 `git remote add origin https://github.com/xnftrone/shengshi-ai.git` 配置，再 `git fetch origin` 对齐基线。仓库负责人应使用同一份历史初始化空远端，避免每人各自 git init。
+在 GitHub 向 `xnftrone/shengshi-ai:main` 创建 PR。直接有写入权限的同学可从 `origin/main` 开分支，无需 Fork。只有确实解决某项时才用 `Closes #编号`，部分进展用 `Refs #编号`。
 
-## 暂无远端时
+## 如何复核
+
+- 页面和课程：写明进入路径、做了什么、看到什么；给出对照图或可复现的操作。涉及计算时提供核对依据。
+- 模型选型：写明课程需求、候选、复现方式、实际输入输出、运行条件和取舍。实验代码、可复现的命令或说明均可；结论可以是不同任务选用不同方案。
+- 代码：按改动选用下方检查，未验证的部分请明说。健康检查成功不等于所有功能都已实测。
 
 ```powershell
-git switch -c feat/l13-attention
-# 完成修改，按文件 git add，再 git commit
-git format-patch main..HEAD -o ..\patches
+# 仅需系统 Python 和 Node.js，分别执行
+python tests/check_source.py
+python -B tests/onboarding.py
+node tests/check_js.cjs
+
+# 完整环境：使用临时目录，不写学生作品
+.\runtime\python.exe -X utf8 -B tests\smoke.py
+
+# 可选：开发服务空闲时重跑原版接口样例（包含并发测试）
+.\runtime\python.exe -X utf8 -B scripts\benchmark.py --port 8001 --output .local\results.json
 ```
 
-将生成的补丁交给负责人。提交者姓名与邮箱会出现在补丁中，请使用适合项目协作的 Git 身份。负责人在独立分支查看并用 `git am` 应用，复测后再合入主分支。只交换补丁，不互相覆盖整个文件夹。
+## 资源与隐私
+
+- 不把凭据、整套便携包、模型权重、个人信息、学生作业、照片或录音提交到仓库、PR 或 Issue。可分享脱敏结果、合法样例的来源及取得方式。下载和外部调用费用需事先确认。
+- `runtime/`、`checkpoints/`、`assets/`、`static/vendor/`、`static/courses/`、`static/samples/` 是原版导入目录，不跟踪。新代码和需共享的自制素材请放在受 Git 跟踪的目录，使用 `git status` 确认没有漏掉。
