@@ -26,7 +26,8 @@ class PromptImageTests(unittest.TestCase):
         app = FastAPI()
         self.lock = asyncio.Lock()
         app.include_router(image.routes(self.lock))
-        self.client = self.enterContext(TestClient(app))
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)  # Python 3.10 on the Windows portable runtime has no TestCase.enterContext
 
     def test_bad_input(self):
         with patch.object(image, 'generate') as run:

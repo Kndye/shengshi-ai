@@ -32,6 +32,10 @@ class LocalTrial(unittest.TestCase):
 
     def test_workshop(self):
         # Keep a single training recipe for the portable and local acceptance paths.
+        # The embedded Windows runtime (.pth) does not put this script's folder on sys.path.
+        tests = str(Path(__file__).resolve().parent)
+        if tests not in sys.path:
+            sys.path.insert(0, tests)
         import smoke
         smoke.AppSmokeTest.test_workshop(self)
 
