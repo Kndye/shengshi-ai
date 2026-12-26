@@ -1,0 +1,312 @@
+[
+  {
+    "case": "notice",
+    "task": "chat",
+    "input": "通知：高一科技社的分享会由周三14:00改到周四15:30，地点从A302改为A203。报名截止时间仍是周二18:00。请只回答最终的活动日期、时间和教室，不要写旧安排。",
+    "sec": 3.2,
+    "http": 200,
+    "response": {
+      "answer": "最终活动日期：周四 15:30  \n最终活动时间：下午  \n最终活动地点：A203教室",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  },
+  {
+    "case": "math",
+    "task": "chat",
+    "input": "只回答一个数字：学校买了3盒笔，每盒12支，分给同学8支，剩下多少支？",
+    "sec": 1.582,
+    "http": 200,
+    "response": {
+      "answer": "12支/盒 × 3盒 - 8支 = 36支 - 8支 = 28支",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  },
+  {
+    "case": "attention",
+    "task": "chat",
+    "input": "在 Transformer 自注意力中，某个词对三个词的注意力权重为0.2、0.3、0.5，它们的V分别为2、4、10。输出是多少？请给出算式并解释。不超过80字。",
+    "sec": 2.0,
+    "http": 200,
+    "response": {
+      "answer": "V总 = 2 * 0.2 + 4 * 0.3 + 10 * 0.5 = 7。这表示该词对这三个词的权重总和为7。",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  },
+  {
+    "case": "translation",
+    "task": "translation",
+    "input": "活动已从周三下午两点改到周四下午三点半，地点是A203，不是A302。",
+    "sec": 1.946,
+    "http": 200,
+    "response": {
+      "translation": "The activity has been changed from Wednesday afternoon 2:00 pm to Thursday afternoon 3:30 pm, and the location is A203, not A302.",
+      "success": true,
+      "direction": "zh_en",
+      "source_language": "中文",
+      "target_language": "英文",
+      "auto_detected": false,
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "message": "中文 → 英文 · 本机翻译完成。",
+      "notice": "译文由本机Qwen模型生成，可能存在误译，学习时请结合上下文核对。"
+    }
+  },
+  {
+    "case": "summary",
+    "task": "summary",
+    "input": "高一科技社原定周三14:00在A302举行机器人分享会。因场地维修，活动改到周四15:30，在A203举行，原地点不再使用。报名截止时间不变，仍是周二18:00。请参加的同学自带笔记本电脑，学校不提供设备。",
+    "sec": 2.421,
+    "http": 200,
+    "response": {
+      "summary": "高一科技社原定周三14:00在A302举行机器人分享会，因场地维修，活动改到周四15:30，在A203举行。",
+      "keywords": [
+        "高一科技社原定周三",
+        "举行机器人分享会",
+        "因场地维修",
+        "活动改到周四",
+        "举行",
+        "原地点不再使用",
+        "报名截止时间不变",
+        "仍是周二"
+      ],
+      "message": "Qwen 本地模型已提取摘要和关键词。",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU"
+    }
+  },
+  {
+    "case": "detect",
+    "task": "detect",
+    "input": "samples/street.jpg",
+    "sec": 0.438,
+    "http": 200,
+    "response": {
+      "task": "detect",
+      "task_name": "目标检测",
+      "model": "COCO Detector",
+      "device": "CPU",
+      "message": "发现 5 个目标",
+      "predictions": [
+        {
+          "label": "人 #1",
+          "score": 0.8196491003036499
+        },
+        {
+          "label": "公交车 #2",
+          "score": 0.8009761571884155
+        },
+        {
+          "label": "人 #3",
+          "score": 0.7005566358566284
+        },
+        {
+          "label": "人 #4",
+          "score": 0.6450948715209961
+        },
+        {
+          "label": "人 #5",
+          "score": 0.46025198698043823
+        }
+      ],
+      "objects": [
+        {
+          "box": [
+            50.1070556640625,
+            396.20880126953125,
+            228.164794921875,
+            899.04248046875
+          ],
+          "label": "人",
+          "class_id": 0,
+          "score": 0.8196491003036499
+        },
+        {
+          "box": [
+            1.1423377990722656,
+            230.24978637695312,
+            803.3204345703125,
+            752.7857666015625
+          ],
+          "label": "公交车",
+          "class_id": 5,
+          "score": 0.8009761571884155
+        },
+        {
+          "box": [
+            223.6507110595703,
+            403.0310974121094,
+            346.5499572753906,
+            856.8842163085938
+          ],
+          "label": "人",
+          "class_id": 0,
+          "score": 0.7005566358566284
+        },
+        {
+          "box": [
+            670.0808715820312,
+            408.0460510253906,
+            809.0,
+            876.683837890625
+          ],
+          "label": "人",
+          "class_id": 0,
+          "score": 0.6450948715209961
+        },
+        {
+          "box": [
+            0.0,
+            494.577880859375,
+            71.35154724121094,
+            886.0447998046875
+          ],
+          "label": "人",
+          "class_id": 0,
+          "score": 0.46025198698043823
+        }
+      ],
+      "point_count": 0,
+      "elapsed_ms": 307,
+      "width": 810,
+      "height": 1080,
+      "note": ""
+    }
+  },
+  {
+    "case": "digits",
+    "task": "digits",
+    "input": "samples/digit.jpg",
+    "sec": 0.021,
+    "http": 200,
+    "response": {
+      "task": "digits",
+      "task_name": "手写数字",
+      "model": "DigitNet · MNIST",
+      "device": "CPU",
+      "message": "识别到的数字",
+      "predictions": [
+        {
+          "label": "7",
+          "score": 0.9998501158692408
+        },
+        {
+          "label": "9",
+          "score": 0.00010349715523236565
+        },
+        {
+          "label": "4",
+          "score": 2.0576899944644448E-05
+        },
+        {
+          "label": "2",
+          "score": 1.5756711469014958E-05
+        },
+        {
+          "label": "3",
+          "score": 5.095415822605865E-06
+        }
+      ],
+      "objects": [],
+      "point_count": 0,
+      "elapsed_ms": 16,
+      "width": 280,
+      "height": 280,
+      "note": ""
+    }
+  },
+  {
+    "case": "ocr-clean",
+    "task": "ocr",
+    "input": "courses/lesson-01/notice-clean.png",
+    "sec": 3.232,
+    "http": 200,
+    "response": {
+      "text": "课堂模拟通知\n校园阅读活动\n时间：星期五下午3点\n地点：图书馆二楼\n请携带阅读记录本",
+      "count": 5,
+      "message": "识别到 5 行文字"
+    }
+  },
+  {
+    "case": "ocr-medium",
+    "task": "ocr",
+    "input": "courses/lesson-01/notice-medium.png",
+    "sec": 1.823,
+    "http": 200,
+    "response": {
+      "text": "课堂模拟通知\n校园阅读活动\n时间：星期五下午3点\n地点：图书馆二楼\n请携带阅读记录本",
+      "count": 5,
+      "message": "识别到 5 行文字"
+    }
+  },
+  {
+    "case": "ocr-strong",
+    "task": "ocr",
+    "input": "courses/lesson-01/notice-strong.png",
+    "sec": 1.572,
+    "http": 200,
+    "response": {
+      "text": "校园阅读活动\n时间：星期五下午3点\n地点：图书馆二楼\n请携带河读记录本",
+      "count": 4,
+      "message": "识别到 4 行文字"
+    }
+  },
+  {
+    "case": "busy-B",
+    "task": "digits",
+    "input": "samples/digit.jpg",
+    "sec": 0.006,
+    "http": 429,
+    "response": {
+      "detail": "正在处理另一张图片，请稍后重试。"
+    }
+  },
+  {
+    "case": "busy-A",
+    "task": "chat",
+    "input": "请用两句话向高中生解释过拟合，并举一个生活中的例子。",
+    "sec": 2.744,
+    "http": 200,
+    "response": {
+      "answer": "过拟合是指模型在训练数据上表现得过于完美，但在新的、未见过的数据上性能显著下降。生活中的例子：使用过多的参数来拟合图像中的每一个细节，但结果可能并不准确，导致对新图片识别错误。",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  },
+  {
+    "case": "attention-repeat-1",
+    "task": "chat",
+    "input": "在 Transformer 自注意力中，某个词对三个词的注意力权重为0.2、0.3、0.5，它们的V分别为2、4、10。输出是多少？请给出算式并解释。不超过80字。",
+    "sec": 5.894,
+    "http": 200,
+    "response": {
+      "answer": "在Transformer自注意力中，如果某词对三个词的注意力权重分别为0.2、0.3、0.5，且它们对应的V分别为2、4、10，则输出是：\n\n\\[ \\text{输出} = 0.2 \\times V_1 + 0.3 \\times V_2 + 0.5 \\times V_3 \\]\n\n将具体数值代入计算得：\n\n\\[ \\text{输出} = 0.2 \\times 2 + 0.3 \\times 4 + 0.5 \\times 10 = 0.4 + 1.2 + 5 = 6.6 \\]",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  },
+  {
+    "case": "attention-repeat-2",
+    "task": "chat",
+    "input": "在 Transformer 自注意力中，某个词对三个词的注意力权重为0.2、0.3、0.5，它们的V分别为2、4、10。输出是多少？请给出算式并解释。不超过80字。",
+    "sec": 1.703,
+    "http": 200,
+    "response": {
+      "answer": "A = 0.2 * 2 + 0.3 * 4 + 0.5 * 10\nA = 0.4 + 1.2 + 5\nA = 6.6",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  },
+  {
+    "case": "attention-repeat-3",
+    "task": "chat",
+    "input": "在 Transformer 自注意力中，某个词对三个词的注意力权重为0.2、0.3、0.5，它们的V分别为2、4、10。输出是多少？请给出算式并解释。不超过80字。",
+    "sec": 3.528,
+    "http": 200,
+    "response": {
+      "answer": "$$\n\\text{输出} = 0.2 \\times V1 + 0.3 \\times V2 + 0.5 \\times V3\n$$\n将具体的V值代入，得到：\n$$\n\\text{输出} = 0.2 \\times 2 + 0.3 \\times 4 + 0.5 \\times 10\n$$\n$$\n\\text{输出} = 4.6\n$$",
+      "model": "Qwen2.5-1.5B · Q4_K_M · CPU",
+      "fallback": false
+    }
+  }
+]
