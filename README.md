@@ -2,7 +2,11 @@
 
 面向高中生的本地 AI 教学网站。用一个能亲手操作、核对和解释的实验，讲清一个 AI 概念。此仓库基于 Windows 便携版 **v1.86.43**。目前保留原版 48 个体验入口、4 个系列共 72 个课程单元、数据集和训练工作坊。新版 24 节精品课和独立文生图组件仍在规划中。
 
-**先看 [实测报告](docs/实测报告.md) → [认领一个任务](docs/任务看板.md) → [提交改动](CONTRIBUTING.md)。**
+## 本周做什么
+
+先看 [7 天任务看板](docs/任务看板.md)，再到 [GitHub 里程碑](https://github.com/xnftrone/shengshi-ai/milestone/1) 点开一单认领。24 节课优先复用原实验，开发重点是课程导航、可核算的 Transformer 演示、按课程调用模型和真实生图。D5 接齐功能，D6 全量复测，D7 打包后统一展示。这里是计划，不是已交付清单。
+
+**第一天先打通** [课程入口 #1](https://github.com/xnftrone/shengshi-ai/issues/1)、[章节定位 #2](https://github.com/xnftrone/shengshi-ai/issues/2)、[真实出图 #5](https://github.com/xnftrone/shengshi-ai/issues/5)。其余任务按前置关系推进。原版问题见[实测报告](docs/实测报告.md)，提交方式见[协作约定](CONTRIBUTING.md)。
 
 ## 从零开始（Windows x64）
 
