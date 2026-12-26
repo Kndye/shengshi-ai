@@ -1,0 +1,24 @@
+'use strict';
+((r,f)=>{const k=f();if(typeof module==='object'&&module.exports)module.exports=k;else r.NNCNNTrainCore=k;})(typeof window==='undefined'?globalThis:window,()=>{
+ const snapshot=v=>JSON.parse(JSON.stringify(v)),names=['竖线','横线','十字'],alpha=.2;
+ function rng(seed){let n=seed>>>0;return()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296;};}
+ function shuffle(a,seed){const out=[...a],random=rng(seed);for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+ function makeData(){const groups=[[],[],[]];for(let label=0;label<2;label++)for(let pos=1;pos<=6;pos++)for(let length=3;length<=6;length++)for(let start=0;start<=8-length;start++){const x=Array(64).fill(0);for(let t=0;t<length;t++)x[label===0?(start+t)*8+pos:pos*8+start+t]=1;groups[label].push({x,y:label,description:`${label===0?'列':'行'}${pos+1}，起点${start+1}，长度${length}`});}
+  for(let row=2;row<=5;row++)for(let col=2;col<=5;col++)for(let up=1;up<=2;up++)for(let down=1;down<=2;down++)for(let left=1;left<=2;left++)for(let right=1;right<=2;right++){const x=Array(64).fill(0);for(let r=row-up;r<=row+down;r++)x[r*8+col]=1;for(let c=col-left;c<=col+right;c++)x[row*8+c]=1;groups[2].push({x,y:2,description:`中心(${row+1}行,${col+1}列)，上/下/左/右臂${up}/${down}/${left}/${right}`});}
+  const out={train:[],validation:[],test:[]};groups.forEach((g,label)=>{const records=shuffle(g,2100+label).slice(0,60);records.forEach((r,i)=>{const set=i<40?'train':i<50?'validation':'test';out[set].push({...r,id:`${['V','H','X'][label]}-${String(i+1).padStart(2,'0')}`});});});for(const [set,rows] of Object.entries(out))out[set]=Array.from({length:rows.length/3},(_,i)=>[rows[i],rows[i+rows.length/3],rows[i+2*rows.length/3]]).flat();return out;
+ }
+ const all=makeData(),datasets={train:all.train,validation:all.validation};
+ function initial(){const random=rng(4242),weight=scale=>(random()*2-1)*scale;return{kernels:Array.from({length:18},()=>weight(.5)),convBias:[0,0],weights:Array.from({length:54},()=>weight(.25)),bias:[0,0,0]};}
+ const patches=Array.from({length:36},(_,i)=>Array.from({length:9},(_,j)=>(Math.floor(i/6)+Math.floor(j/3))*8+i%6+j%3)),regions=Array.from({length:9},(_,i)=>{const start=Math.floor(i/3)*12+i%3*2;return[start,start+1,start+6,start+7];});
+ function forward(p,x){if(x.length!==64||!x.every(Number.isFinite))throw Error('输入需要64个有限像素值');const z=Array(72),a=Array(72),features=Array(18),argmax=Array(18);
+  for(let k=0;k<2;k++){for(let pos=0;pos<36;pos++){let value=p.convBias[k];for(let j=0;j<9;j++)value+=p.kernels[k*9+j]*x[patches[pos][j]];z[k*36+pos]=value;a[k*36+pos]=Math.max(0,value);}for(let i=0;i<9;i++){let at=regions[i][0]+k*36;for(const pos of regions[i].slice(1)){const j=pos+k*36;if(a[j]>a[at])at=j;}features[k*9+i]=a[at];argmax[k*9+i]=at;}}
+  const scores=Array.from({length:3},(_,k)=>{let s=p.bias[k];for(let j=0;j<18;j++)s+=p.weights[k*18+j]*features[j];return s;}),m=Math.max(...scores),e=scores.map(s=>Math.exp(s-m)),sum=e.reduce((a,b)=>a+b,0),probabilities=e.map(v=>v/sum),prediction=scores.indexOf(m),logsum=m+Math.log(sum);return{z,a,features,argmax,scores,probabilities,prediction,logsum};
+ }
+ function evaluate(p,rows,details=false){let loss=0,correct=0;const matrix=Array.from({length:3},()=>[0,0,0]),predictions=[];for(const row of rows){const f=forward(p,row.x),l=f.logsum-f.scores[row.y];loss+=l;correct+=Number(f.prediction===row.y);matrix[row.y][f.prediction]++;if(details)predictions.push({id:row.id,x:[...row.x],y:row.y,prediction:f.prediction,probabilities:f.probabilities,loss:l,description:row.description});}return{loss:loss/rows.length,accuracy:correct/rows.length,correct,count:rows.length,matrix,...(details?{rows:predictions}:{})};}
+ function gradients(p,rows=datasets.train){const g={kernels:Array(18).fill(0),convBias:[0,0],weights:Array(54).fill(0),bias:[0,0,0]};for(const row of rows){const f=forward(p,row.x),ds=f.probabilities.map((v,k)=>(v-Number(k===row.y))/rows.length),df=Array(18).fill(0),dz=Array(72).fill(0);for(let k=0;k<3;k++){g.bias[k]+=ds[k];for(let j=0;j<18;j++){g.weights[k*18+j]+=ds[k]*f.features[j];df[j]+=ds[k]*p.weights[k*18+j];}}for(let j=0;j<18;j++){const at=f.argmax[j];if(f.z[at]>0)dz[at]+=df[j];}for(let k=0;k<2;k++)for(let pos=0;pos<36;pos++){const d=dz[k*36+pos];g.convBias[k]+=d;for(let j=0;j<9;j++)g.kernels[k*9+j]+=d*row.x[patches[pos][j]];}}return g;}
+ function update(p,g,rate=alpha){return Object.fromEntries(Object.keys(p).map(key=>[key,p[key].map((v,i)=>v-rate*g[key][i])]));}
+ function record(p,epoch){return{epoch,params:snapshot(p),train:evaluate(p,datasets.train),validation:evaluate(p,datasets.validation)};}
+ function best(records){return records.reduce((a,b)=>b.validation.loss<a.validation.loss?b:a);}
+ function test(p){return evaluate(p,all.test,true);}
+ return{snapshot,names,alpha,datasets,initial,forward,evaluate,gradients,update,record,best,test,testData:()=>snapshot(all.test),patches,regions};
+});

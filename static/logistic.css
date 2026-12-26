@@ -1,0 +1,40 @@
+.lg-workspace{color:#594566}.lg-workspace .lg-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.lg-layout{display:grid;grid-template-columns:minmax(275px,.85fr) minmax(0,1.5fr);gap:20px;align-items:start}.lg-controls,.lg-view{display:grid;gap:18px;min-width:0}.lg-workspace .lr-card p{line-height:1.9}.lg-workspace .lr-guide-progress{white-space:normal;line-height:1.7;max-width:160px}.lg-workspace svg{display:block;width:100%;height:auto;margin-top:12px;background:#fdfbff;border-radius:10px}.lg-concept{border-top:1px solid #e8deef;margin-top:23px;padding-top:18px}.lg-concept b,.lg-summary>b{font-size:14px;color:#76538e;line-height:1.8}.lg-concept p{margin:8px 0 17px}.lg-ripe{color:#528d72}.lg-unripe{color:#b17c3b}.lg-probe-fields{display:grid;grid-template-columns:1fr 1fr;gap:22px}.lg-probe-fields .lr-slider{margin:14px 0}.lg-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:8px;align-items:center;margin:18px 0 10px}.lg-flow>div{background:#f5effa;border:1px solid #e7daef;padding:12px 6px;border-radius:9px;text-align:center;min-width:0}.lg-flow span{font-size:11px;color:#8c769b}.lg-flow strong{display:block;margin-top:8px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:#7b5998}.lg-flow-op{font-size:18px!important}.lg-probability{display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(110deg,#f4eef9,#edf6f1);border-radius:11px;padding:16px 18px;margin-top:15px}.lg-probability span{font-size:12px;line-height:1.8;color:#79648a}.lg-probability strong{font-size:29px;color:#785497;display:block;margin-top:6px;font-variant-numeric:tabular-nums}.lg-probability>span{font-size:14px;font-weight:600;color:#618875}.lg-loss-demo{border:1px solid #e4d7ec;border-radius:10px;padding:14px}.lg-loss-track{height:16px;background:#f0e7f6;border-radius:8px;overflow:hidden}.lg-loss-track i{display:block;height:100%;background:#d58b9e;transition:width .18s ease}.lg-loss-demo p{margin-bottom:0}.lg-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.lg-counts>div{border:1px solid #e5ddec;border-radius:9px;padding:12px 7px;background:#fcf9fe}.lg-counts span{font-size:11px;line-height:1.8;color:#887396}.lg-counts strong{display:block;margin-top:7px;font-size:23px;color:#83619c}.lg-workspace #lgUpdate{font-variant-numeric:tabular-nums}.lg-summary{background:linear-gradient(130deg,#faf6fd,#f2f8f3)}.lg-workspace [data-lg-point]:focus{outline:none;stroke:#7957a0;stroke-width:4}.lg-workspace .lr-test-table{white-space:normal}
+.lg-phases{display:flex;gap:7px;margin:18px 0}.lg-phases span{flex:1;padding:10px 6px;border:1px solid #e5d8ed;border-radius:8px;background:#faf7fd;font-size:12px;text-align:center;color:#9279a4}.lg-phases span[data-active=true]{background:#ede4f7;border-color:#ad8cc8;color:#6e4b8b;font-weight:600}
+@media(max-width:1100px){.lg-layout{grid-template-columns:1fr}.lg-workspace .lg-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.lg-workspace svg{max-height:500px}}
+@media(max-width:650px){.lg-workspace .lg-tabs{grid-template-columns:1fr 1fr}.lg-workspace .lr-guide-progress{display:none}.lg-probe-fields{grid-template-columns:1fr;gap:0}.lg-flow{grid-template-columns:1fr 20px 1fr}.lg-flow>span:nth-of-type(2){display:none}.lg-flow strong{font-size:17px}.lg-counts{gap:5px}.lg-counts>div{padding:10px 6px}.lg-counts span{font-size:10px}.lg-probability{padding:13px}.lg-probability>span{font-size:12px}}
+/* Steps 02–05 share controls, boundary and calculation; history follows below. */
+.lg-workspace[data-stage]:not([data-stage="0"]) .lg-controls,.lg-workspace[data-stage]:not([data-stage="0"]) .lg-view{display:contents}
+.lg-workspace[data-stage]:not([data-stage="0"]) .lg-layout{grid-template-columns:minmax(210px,.85fr) minmax(0,1.15fr);gap:14px}
+.lg-workspace[data-stage]:not([data-stage="0"]) .lg-controls>.lr-card{grid-column:1;grid-row:1}
+.lg-workspace[data-stage]:not([data-stage="0"]) #lgPlotCard{grid-column:2;grid-row:1}
+.lg-workspace[data-stage]:not([data-stage="0"]) #lgComputeCard{grid-column:1/-1;grid-row:2}
+.lg-workspace[data-stage]:not([data-stage="0"]) #lgHistoryCard{grid-column:1/-1;grid-row:3}
+.lg-workspace[data-stage]:not([data-stage="0"]) .lg-summary{grid-column:1/-1}
+@media(min-width:1200px){
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-layout{grid-template-columns:minmax(210px,.78fr) minmax(250px,1.1fr) minmax(280px,1.12fr)}
+  .lg-workspace[data-stage]:not([data-stage="0"]) #lgComputeCard{grid-column:3;grid-row:1}
+  .lg-workspace[data-stage]:not([data-stage="0"]) #lgHistoryCard{grid-row:2}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-card{padding:16px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-card h3{font-size:15px;margin:0 0 10px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-card p{font-size:12px;line-height:1.75;margin:10px 0}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-card .lr-note{font-size:11px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .np-eyebrow{font-size:10px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-slider{margin:14px 0;gap:5px;font-size:12px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-actions{margin-top:12px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-details{margin-top:12px;padding:10px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-question{padding:10px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lr-legend{gap:8px 12px;font-size:10px;line-height:1.7}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-probe-fields{gap:12px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-flow{grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr);gap:7px;margin:12px 0 8px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-flow>span:nth-of-type(2){display:none}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-flow>div{padding:9px 5px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-flow strong{font-size:17px;margin-top:4px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-probability{padding:11px;gap:8px;flex-wrap:wrap}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-probability strong{font-size:25px;margin-top:3px}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-probability>span{font-size:12px}
+}
+@media(max-width:850px){
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-layout{grid-template-columns:minmax(0,1fr)}
+  .lg-workspace[data-stage]:not([data-stage="0"]) .lg-controls>.lr-card,.lg-workspace[data-stage]:not([data-stage="0"]) #lgPlotCard,.lg-workspace[data-stage]:not([data-stage="0"]) #lgComputeCard,.lg-workspace[data-stage]:not([data-stage="0"]) #lgHistoryCard{grid-column:1;grid-row:auto}
+}
+@media(prefers-reduced-motion:reduce){.lg-loss-track i{transition:none}}

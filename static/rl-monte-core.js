@@ -1,0 +1,23 @@
+'use strict';
+((r,f)=>{const c=f();if(typeof module==='object'&&module.exports)module.exports=c;else r.RLMonteCore=c;})(typeof window==='undefined'?globalThis:window,()=>{
+ const snapshot=x=>JSON.parse(JSON.stringify(x)),gamma=.9,states=Object.freeze(['start','corner','hall']),labels=Object.freeze({start:'出发点',corner:'校园路口',hall:'图书馆前厅',terminal:'完成'});
+ const observed=(state,action,reward,next)=>({state,action,reward,next,terminated:next==='terminal'});
+ const examples=Object.freeze([
+  Object.freeze([observed('start','走到路口',-.2,'corner'),observed('corner','走到前厅',-.2,'hall'),observed('hall','柜台送达',5,'terminal')].map(Object.freeze)),
+  Object.freeze([observed('start','走到路口',-.2,'corner'),observed('corner','就近转交',2,'terminal')].map(Object.freeze)),
+  Object.freeze([observed('start','走到路口',-.2,'corner'),observed('corner','走到前厅',-.2,'hall'),observed('hall','柜台送达',1,'terminal')].map(Object.freeze))
+ ]);
+ function validateTrace(trace){if(!Array.isArray(trace)||!trace.length||trace[0].state!=='start')throw Error('需要从出发点开始的完整经历');const seen=new Set();for(let i=0;i<trace.length;i++){const row=trace[i];if(!states.includes(row.state)||!Number.isFinite(row.reward)||typeof row.action!=='string'||!row.action||seen.has(row.state)||row.terminated!==(row.next==='terminal')||i<trace.length-1&&(row.terminated||row.next!==trace[i+1].state))throw Error('本课经历须连贯、无重复状态，并包含有限奖励');seen.add(row.state);}if(!trace.at(-1).terminated)throw Error('经历还没结束，不能按本课方法更新');}
+ function returns(trace){validateTrace(trace);let G=0;const rows=[];for(let i=trace.length-1;i>=0;i--){const row=trace[i],nextReturn=G;G=row.reward+gamma*G;rows.push({index:i,state:row.state,reward:row.reward,nextReturn,value:G});}return rows;}
+ const estimator=()=>({counts:Object.fromEntries(states.map(s=>[s,0])),values:Object.fromEntries(states.map(s=>[s,null])),history:[]});
+ function learn(estimate,trace){const backward=returns(trace),updates=backward.map(row=>{const state=row.state,count=estimate.counts[state]+1,oldValue=estimate.values[state],value=oldValue===null?row.value:oldValue+(row.value-oldValue)/count;return{state,oldValue,sample:row.value,count,value};});for(const row of updates){estimate.counts[row.state]=row.count;estimate.values[row.state]=row.value;}const record={number:estimate.history.length+1,trace:snapshot(trace),returns:backward,updates,counts:snapshot(estimate.counts),values:snapshot(estimate.values)};estimate.history.push(snapshot(record));return record;}
+ function sampler(seed=20261125){if(!Number.isInteger(seed)||seed<1||seed>=2147483647)throw Error('采样编号无效');const random=()=>{seed=seed*48271%2147483647;return seed/2147483647;};for(let i=0;i<8;i++)random();return state=>{if(state==='start')return observed(state,'走到路口',-.2,'corner');if(state==='corner')return random()<.5?observed(state,'就近转交',2,'terminal'):observed(state,'走到前厅',-.2,'hall');if(state==='hall')return observed(state,'柜台送达',random()<.5?1:5,'terminal');throw Error('终止后不能继续采样动作');};}
+ function session(source='examples'){if(!['examples','sample'].includes(source))throw Error('经历来源无效');return{source,position:'start',phase:'execute',trace:[],backward:[],returnIndex:null,updates:[],estimate:estimator(),events:[],lastAction:'initial'};}
+ function advance(e,environment){if(e.source==='examples'&&e.phase==='done'&&e.estimate.history.length===examples.length)return false;if(e.phase==='done'){e.position='start';e.phase='execute';e.trace=[];e.backward=[];e.returnIndex=null;e.updates=[];}
+  if(e.phase==='execute'){const step=e.source==='examples'?snapshot(examples[e.estimate.history.length][e.trace.length]):environment(e.position);if(step.state!==e.position||!Number.isFinite(step.reward))throw Error('环境返回经历无效');e.trace.push(step);e.position=step.next;e.lastAction='execute';e.events.push({type:'execute',episode:e.estimate.history.length+1,...snapshot(step)});if(step.terminated){e.phase='returns';e.returnIndex=e.trace.length-1;}}
+  else if(e.phase==='returns'){const i=e.returnIndex,row=e.trace[i],nextReturn=e.backward.length?e.backward.at(-1).value:0,value=row.reward+gamma*nextReturn,calculation={index:i,state:row.state,reward:row.reward,nextReturn,value};e.backward.push(calculation);e.returnIndex--;e.lastAction='return';e.events.push({type:'return',episode:e.estimate.history.length+1,...snapshot(calculation)});if(e.returnIndex<0)e.phase='update';}
+  else if(e.phase==='update'){const record=learn(e.estimate,e.trace);e.updates=record.updates;e.phase='done';e.lastAction='update';e.events.push({type:'update',...snapshot(record)});}
+  return true;
+ }
+ return{snapshot,gamma,states,labels,examples,validateTrace,returns,estimator,learn,sampler,session,advance};
+});

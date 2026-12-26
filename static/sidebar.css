@@ -1,0 +1,13 @@
+/* Overlay navigation keeps the experiment width stable while the menu opens. */
+body.sidebar-auto{--drawer-width:226px}
+.sidebar-auto .app-shell{margin-left:18px}
+.sidebar-auto .sidebar{position:fixed;top:var(--header);left:0;bottom:0;width:var(--drawer-width);max-width:calc(100vw - 44px);height:calc(100dvh - var(--header));padding:25px 16px 18px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:0;border-right:1px solid #e8e4ef;z-index:32;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility .22s;box-shadow:8px 0 30px #46365f10}
+.sidebar-auto.sidebar-open .sidebar{transform:translateX(0);visibility:visible}
+.sidebar-edge{position:fixed;left:0;top:var(--header);bottom:0;width:18px;z-index:33;transition:left .22s ease}
+.sidebar-open .sidebar-edge{left:min(var(--drawer-width),calc(100vw - 44px))}
+.sidebar-toggle{position:absolute;left:0;top:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:28px;min-height:94px;padding:10px 4px;border:1px solid #ded5ee;border-left:0;border-radius:0 9px 9px 0;background:#faf8fe;color:#9273be;box-shadow:3px 3px 12px #46365f08;cursor:pointer;font:inherit;font-size:10px;line-height:1.5}
+.sidebar-toggle>span:first-child{font-size:15px}.sidebar-toggle-arrow{font-size:21px;line-height:1}.sidebar-open .sidebar-toggle-arrow{transform:rotate(180deg)}
+.sidebar-toggle:hover{background:#f0eafb;color:#7355ad}.sidebar-toggle:focus-visible{outline:3px solid #bba5e1;outline-offset:3px}
+.sidebar-dimmer{display:none}
+@media(max-width:720px){.sidebar-auto .app-shell{margin-left:0}.sidebar-auto .sidebar .nav-caption{display:block;margin:0 12px 24px}.sidebar-auto .sidebar .secondary-nav{display:block;overflow:visible;margin:0}.sidebar-auto .sidebar .secondary-title{display:block;margin:0 12px 17px}.sidebar-auto .sidebar .secondary-item{display:block;width:100%;text-align:left;font-size:12px;padding:13px 14px;margin:6px 0;white-space:normal}.sidebar-auto .sidebar .workshop-nav .secondary-item{display:flex;justify-content:flex-start}.sidebar-auto .sidebar .secondary-item small{display:block}.sidebar-auto .sidebar .sidebar-bottom{display:block;margin-top:auto}.sidebar-auto .sidebar .workshop-nav-note{display:flex}.sidebar-open .sidebar-dimmer{display:block;position:fixed;inset:var(--header) 0 0;border:0;background:#34264129;z-index:31}.sidebar-auto .sidebar [hidden]{display:none!important}.sidebar-toggle{top:24px}}
+@media(prefers-reduced-motion:reduce){.sidebar-auto .sidebar,.sidebar-edge{transition:none}}

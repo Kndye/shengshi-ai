@@ -1,0 +1,64 @@
+# Third-party components and sample images
+
+Runtime packages and their installed license metadata are retained in the portable runtime's `Lib/site-packages`. Exact versions and file checksums are recorded in `manifest.json`.
+
+- v1.16 neural playground: the neural network implementation, deterministic synthetic datasets, SVG/Canvas visualizations and UI are project-authored. The MixAI neural playground is a functional reference only; none of its source, bundled libraries or assets are redistributed. The feature runs without external scripts, models or inference services.
+
+- v1.15 speaker verification uses the [CAMPPlus Chinese 16 kHz common model](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) from Alibaba/3D-Speaker (Apache-2.0). The 28,281,138-byte ONNX export is distributed by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models); the original model card, Apache license, download URLs and SHA256 are retained under `checkpoints/speaker`. Local inference uses the existing sherpa-onnx CPU runtime and 192-dimensional normalized speaker embeddings.
+- Speech activity detection uses [Silero VAD v4](https://github.com/snakers4/silero-vad), MIT license, downloaded from [pengzhendong/silero-vad on ModelScope](https://modelscope.cn/models/pengzhendong/silero-vad). `Silero-LICENSE.txt` retains the upstream copyright and permission notice. Its 1,807,522-byte ONNX file and SHA256 are recorded in `checkpoints/speaker/source.json`.
+- The Mixly voiceprint page was supplied as a functional reference. The voiceprint UI and application code are project-authored, with no copied site code or assets. Public upstream speaker example recordings are used only for developer verification in `.build-cache`; no recordings or student voiceprints are bundled.
+
+- v1.14 detection training: [Ultralytics/YOLO11 on ModelScope](https://modelscope.cn/models/Ultralytics/YOLO11), YOLO11n generic weights 5,613,764 bytes, SHA256 `0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1`. Model card and source hashes are retained in `checkpoints/workshop_yolo11n`. Ultralytics 8.3.228 and its model weights use AGPL-3.0 (or separate upstream Enterprise terms). The installed license and complete upstream package sources are retained; [corresponding source at the pinned version](https://github.com/ultralytics/ultralytics/tree/v8.3.228). Student exports inherit applicable upstream terms. No student data or trained detector is included in the application release.
+- Detection CPU runtime: PyTorch 2.5.1+cpu and torchvision 0.20.1+cpu (BSD-style licenses), SciPy (BSD), Matplotlib (PSF-based), Polars (MIT), requests (Apache-2.0), psutil (BSD), and their dependency/license metadata are retained. Exact versions are recorded in the portable manifest. Training uses only trusted bundled/local checkpoint files, and automatic runtime downloads/telemetry are disabled.
+
+- CPython embedded Windows x64 runtime: Python Software Foundation license. Official source: https://www.python.org/ftp/python/3.10.11/python-3.10.11-embed-amd64.zip . `runtime/LICENSE.txt` is retained.
+- App-local Microsoft Visual C++ runtime DLLs: copied from this Windows installation to satisfy native ONNX Runtime dependencies; Microsoft redistribution terms apply.
+- FastAPI (MIT), Uvicorn (BSD-3-Clause), ONNX Runtime (MIT), ONNX (Apache-2.0), NumPy (BSD), OpenCV (Apache-2.0), Pillow (HPND), and their runtime dependencies retain installed metadata/license files.
+- RapidOCR (Apache-2.0) and its PP-OCRv4 Mobile ONNX models are used for local OCR; PyYAML, pyclipper, Shapely and tqdm are retained as its runtime dependencies. The model is CPU-oriented and included through the installed RapidOCR package.
+- Qwen2.5-1.5B-Instruct Q4_K_M GGUF is downloaded from ModelScope (`Qwen/Qwen2.5-1.5B-Instruct-GGUF`) and runs through llama-cpp-python. Model file: `checkpoints/qwen2.5-1.5b-instruct-q4_k_m.gguf` (about 1.12 GB). Qwen license and model card terms apply.
+- llama-cpp-python (MIT), diskcache (Apache-2.0), Jinja2 (BSD-3-Clause), MarkupSafe (BSD-3-Clause) support local Qwen inference; their license metadata is retained in the portable runtime.
+- Haar frontal face detector: OpenCV data file, original license notice remains in `assets/haarcascade_frontalface_default.xml`. Source: https://github.com/opencv/opencv/tree/4.x/data/haarcascades .
+- The v1.1 surfing game's canvas art and game code are project-authored; it uses no Microsoft Edge Surf code, sprites, branding, or other assets. Gameplay follows the general obstacle-dodging surfing genre.
+- The old image-classification experience was removed in v1.1. In v1.6, the training workshop reuses the existing timm/mobilenetv4_conv_small.e2400_r224_in1k weights (converted by onnx-community) as a frozen feature extractor. checkpoints/workshop_mobilenet_features.onnx excludes the original ImageNet classifier; student heads are trained locally. Upstream timm/weight licenses apply, and image ONNX exports include the feature weights. Original source: https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k ; conversion model card retained in source checkpoints/classify_README.md.
+- Existing COCO/RTMPose models were provided by the user without provenance/license metadata. Their original license must be verified before public or commercial redistribution.
+- Cat/dog examples from the user's dataset are retained only in the source workspace; they are not included in the v1.1 portable package.
+- Street/person example: https://raw.githubusercontent.com/ultralytics/assets/main/im/bus.jpg . Upstream Ultralytics assets licensing applies.
+- Face example: OpenCV sample `lena.jpg`, https://github.com/opencv/opencv/blob/4.x/samples/data/lena.jpg . Original image copyright applies; bundled only as a local learning/demo sample.
+- Hand example: https://storage.googleapis.com/mediapipe-assets/thumb_up.jpg . MediaPipe example asset, original terms apply.
+- Digit example: selected from user-provided MNIST dataset. DigitNet weights were trained locally using the provided training split.
+
+The bundled examples are intended for local learning and verification. Replace examples and verify model/data licensing before publishing the website publicly.
+
+- DINOv2 Small feature backbone (v1.7): ModelScope https://modelscope.cn/models/onnx-community/dinov2-small , upstream facebook/dinov2-small, Apache-2.0 terms apply. The verified float32 ONNX file is 88,532,934 bytes; the workshop appends a CLS-token Gather and retains provenance/checksums and the upstream conversion model card. Exported DINOv2 image classifiers contain these pretrained weights.
+# BGE 中文文本特征模型
+
+- 情感训练的可选模型 BGE-small-zh-v1.5：上游 [BAAI/bge-small-zh-v1.5](https://modelscope.cn/models/AI-ModelScope/bge-small-zh-v1.5)，MIT 许可；ONNX 文件与原始分词器来自 [Xenova/bge-small-zh-v1.5](https://modelscope.cn/models/Xenova/bge-small-zh-v1.5)。原始模型卡及下载 SHA256 记录位于 `checkpoints/workshop_bge_small_zh`。不使用远程代码或在线推理。
+- 分词使用 Hugging Face Tokenizers（Apache-2.0）。便携目录中保留依赖包自带许可证。该模型用于固定中文语义特征提取，学生分类层来自课堂样本训练；效果取决于样本与任务。
+
+# DoodleNet 简笔画模型
+
+- 涂鸦识别采用 [ml5js/ml5-data-and-models / doodlenet](https://github.com/ml5js/ml5-data-and-models/tree/main/models/doodlenet)，仓库 MIT 许可，原始许可保留在 `checkpoints/doodle_LICENSE.txt`。原始权重约2.2 MB，转换为ONNX用于CPU本地推理；来源与SHA256记录在 `doodle_source.json`。模型来自 [Google Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) 涂鸦类别；数据由Google公开，CC BY 4.0。验证只下载了少量公开样本，留在开发缓存，发行包仅包含通用模型及中文类别名。
+
+
+- The v1.11 “成为表情包” sticker shapes, preview illustration and canvas rendering code are project-authored. The user supplied OpenInnoLab as an interaction reference; no code, sticker assets or branding from that website are copied. Face tracking reuses the existing `face106.onnx` and the licensed OpenCV Haar detector already included in this project.
+
+- v1.12 local voice commands use [pkufool/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01](https://modelscope.cn/models/pkufool/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01), whose model card declares Apache License 2.0. Int8 encoder/joiner, FP32 decoder, tokens and original README are included under `checkpoints/voice_commands`; `source.json` records the ModelScope file SHA256 hashes and sizes, all verified at download. Only generic pretrained weights are shipped, no speech training dataset or test recordings. sherpa-onnx and sherpa-onnx-core 1.12.26 use Apache-2.0; license and installed distribution metadata are retained. websockets 15.0.1 (BSD-3-Clause) provides local browser/server streaming.
+- The v1.12 dinosaur game, pixel drawings, obstacles and added face stickers are project-authored. No Chromium dinosaur code, sprite sheets, logos or sound effects were copied. The game follows the general running-and-dodging genre. Verification audio is synthesized locally using the installed Windows Chinese voice; it remains in development cache and is excluded from the release.
+
+- v1.17 manual connection-parameters lesson: forward arithmetic, AND/OR/XOR presets, SVG network illustration and controls are project-authored. No external models, scripts, reference-site code or assets are added.
+
+- v1.18 LED digit recognition: the 3-by-5 binary digit templates, disjoint synthetic teaching samples, multiclass MLP/Adam implementation, charts, SVG network and UI are project-authored. No MNIST data, pretrained model or external JavaScript library is added.
+
+- v1.19 autoencoder: the project-authored 3-by-5 LED digit patterns are reused as reconstruction targets. The fixed 15→8→2→8→15 Sigmoid autoencoder, MSE/backpropagation/Adam training, SVG diagrams and interface are project-authored. No pretrained model, external JavaScript dependency, student sample or student weight file is bundled.
+
+- v1.20 autoencoder extensions: variable 1/2/4/8-dimensional bottlenecks, deterministic disjoint denoising pairs and held-out teaching inputs, decoder-only latent interpolation, latent-space SVG map, and comparison interfaces are project-authored. No new third-party assets, libraries, datasets or pretrained weights are added.
+
+- v1.21 denoising bottleneck choices, repair/error comparisons and per-configuration session state are project-authored. No external models, data or dependencies are added.
+
+- v1.50 voice command assistant uses [SenseVoiceSmall](https://modelscope.cn/models/iic/SenseVoiceSmall), Apache-2.0, with the CPU int8 ONNX export from [sherpa-onnx official ASR releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models). The archive SHA256 is `7d1efa2138a65b0b488df37f8b89e3d91a60676e416f515b952358d83dfd347e`; individual file hashes, source URLs, model card and upstream license are retained in `checkpoints/voice_assistant`. Speech activity detection reuses the included Silero VAD. Synthetic developer test utterances remain in `.build-cache` and are excluded from distribution. Audio recordings and assistant notes are never included in releases.
+
+- v1.52 table workshop uses scikit-learn 1.7.2 (BSD-3-Clause), openpyxl 3.1.5 (MIT), and skl2onnx 1.19.1 (Apache-2.0), with their dependency licenses retained in portable package metadata. The table UI, train-only preprocessing, tree ONNX serialization and synthetic classroom examples are project-authored. No external dataset or pretrained model is added. Student tables and fitted models are business data and excluded from releases.
+
+- v1.66 browser Python course uses Pyodide 0.27.7 (MPL-2.0), official pinned wasm/Python 3.12 runtime and its prebuilt packages, including NumPy 2.0.2 (BSD), SciPy 1.14.1 (BSD), scikit-learn 1.6.1 (BSD-3-Clause), Matplotlib 3.8.4 (Matplotlib/PSF-based license), OpenBLAS 0.3.26 (BSD), and package dependencies. Original wheel metadata/license notices are retained. Top-level notices and exact file SHA256/dependency closure are under static/vendor; package digests are checked against the official Pyodide lock. Sources: https://github.com/pyodide/pyodide/releases/tag/0.27.7 and the official jsDelivr Pyodide distribution. KaTeX 0.16.22 (MIT) and bundled fonts render local formulas; original LICENSE is included. All assets are served locally; no classroom code/data/output is sent to these sources at runtime. The printing dataset is project-authored synthetic classroom data.
+
+- v1.68 table-reading course adds pandas 2.2.3 (BSD-3-Clause), using the official Pyodide 0.27.7 WebAssembly wheel. The wheel SHA256 is checked against the pinned official pyodide-lock.json; its original license and metadata remain in the wheel. Exact local resource hashes and dependency closure are recorded in static/vendor/course-runtime-manifest.json. Plant and parcel tables are project-authored synthetic classroom data. Uploaded student CSV files are excluded from releases. Source: https://pandas.pydata.org/ and https://github.com/pyodide/pyodide/releases/tag/0.27.7.

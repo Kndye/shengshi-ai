@@ -1,0 +1,18 @@
+'use strict';
+((root,factory)=>{const value=factory();if(typeof module==='object'&&module.exports)module.exports=value;else root.MLTreeCore=value;})(typeof window==='undefined'?globalThis:window,()=>{
+ const train=Object.freeze([[1,2,0],[2,3,0],[3,1,0],[4,2.5,0],[5,1.5,0],[6,2,0],[7,1,0],[8,2.5,0],[9,1.5,0],[1.5,5,0],[3.5,4.5,0],[4.5,5.5,0],[6,4.5,1],[7,5.5,1],[8,4,1],[9,6,1],[1,7.5,1],[2.5,8.5,1],[4,7,1],[5,9,1],[6.5,7.5,1],[8,8.5,1],[9,9,1],[2.8,1.8,1]].map(([x,y,label],i)=>Object.freeze({id:i+1,x,y,label})));
+ const valid=Object.freeze([[1.2,1.4,0],[2.6,2.4,0],[3.2,1.8,0],[4.7,2.8,0],[6.2,1.2,0],[8.8,2.2,0],[1.8,4.2,0],[4.2,5.2,0],[5.1,4.8,0],[5.8,4.2,1],[7.2,4.8,1],[8.7,5.3,1],[1.4,7.2,1],[3.3,8.1,1],[4.8,7.6,1],[6.8,8.2,1],[8.3,7.1,1],[9.2,8.8,1]].map(([x,y,label],i)=>Object.freeze({id:i+101,x,y,label})));
+ const depths=Object.freeze([1,2,3,4]),features=Object.freeze({x:'甜度',y:'硬度'}),name=label=>label?'橙子':'苹果';
+ function counts(rows){const c=[0,0];for(const r of rows)c[r.label]++;return c;}
+ function gini(rows){if(!rows.length)return 0;const c=counts(rows);return 1-(c[0]/rows.length)**2-(c[1]/rows.length)**2;}
+ function split(rows,feature,threshold){if(!['x','y'].includes(feature)||!Number.isFinite(threshold))throw Error('切分参数无效。');const left=rows.filter(r=>r[feature]<=threshold),right=rows.filter(r=>r[feature]>threshold),before=gini(rows);if(!left.length||!right.length)return null;const weighted=(left.length*gini(left)+right.length*gini(right))/rows.length;return {feature,threshold,left,right,before,weighted,gain:before-weighted};}
+ function candidates(rows){const out=[];for(const f of ['x','y']){const values=[...new Set(rows.map(r=>r[f]))].sort((a,b)=>a-b);for(let i=1;i<values.length;i++)out.push(split(rows,f,(values[i-1]+values[i])/2));}return out.sort((a,b)=>b.gain-a.gain||a.feature.localeCompare(b.feature)||a.threshold-b.threshold);}
+ function fit(maxDepth=3,rows=train){if(!Number.isInteger(maxDepth)||maxDepth<1||maxDepth>4||!Array.isArray(rows)||!rows.length||rows.some(r=>!Number.isFinite(r.x)||!Number.isFinite(r.y)||![0,1].includes(r.label)))throw Error('最大深度需为1到4，样本需有效。');let serial=0;
+ function grow(part,depth){const c=counts(part),node={id:++serial,depth,n:part.length,counts:c,prediction:c[1]>c[0]?1:0,gini:gini(part),ids:part.map(r=>r.id),leaf:true};if(depth>=maxDepth||!c[0]||!c[1])return node;const best=candidates(part)[0];if(!best||best.gain<1e-10)return node;Object.assign(node,{leaf:false,feature:best.feature,threshold:best.threshold,gain:best.gain,weighted:best.weighted});node.left=grow(best.left,depth+1);node.right=grow(best.right,depth+1);return node;}
+ const root=grow(rows,0),nodes=flatten(root);return {maxDepth,root,nodes:nodes.length,leaves:nodes.filter(n=>n.leaf).length,depth:Math.max(...nodes.map(n=>n.depth))};}
+ function flatten(node){return [node,...(node.leaf?[]:[...flatten(node.left),...flatten(node.right)])];}
+ function predict(model,row){if(!Number.isFinite(row.x)||!Number.isFinite(row.y))throw Error('特征需为有效数值。');let n=model.root;const path=[];while(!n.leaf){const yes=row[n.feature]<=n.threshold;path.push({node:n.id,feature:n.feature,threshold:n.threshold,value:row[n.feature],yes});n=yes?n.left:n.right;}return {label:n.prediction,path,leaf:n.id,counts:n.counts};}
+ function evaluate(model,rows=train){if(!rows.length)throw Error('没有可评价的记录。');const details=rows.map(r=>({...r,prediction:predict(model,r).label})),correct=details.filter(r=>r.prediction===r.label).length;return {n:rows.length,correct,accuracy:correct/rows.length,rows:details};}
+ const snapshot=v=>JSON.parse(JSON.stringify(v));return {train,valid,depths,features,name,counts,gini,split,candidates,fit,flatten,predict,evaluate,snapshot};
+});
+

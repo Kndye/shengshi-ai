@@ -1,0 +1,10 @@
+'use strict';
+((r,f)=>{const a=f();if(typeof module==='object'&&module.exports)module.exports=a;else r.NNTroubleshootCore=a;})(typeof window==='undefined'?globalThis:window,()=>{
+ const snapshot=v=>JSON.parse(JSON.stringify(v)),rates=[.05,.5,.75,1,1.1],sigmoid=s=>s>=0?1/(1+Math.exp(-s)):Math.exp(s)/(1+Math.exp(s));
+ function trajectory(alpha=.05,steps=8){if(!rates.includes(alpha)||!Number.isInteger(steps)||steps<0||steps>50)throw Error('请选择本课学习率与有效步数。');let w=1;const rows=[{step:0,w,loss:(w-3)**2}];for(let step=1;step<=steps;step++){const old=w,g=2*(old-3),delta=-alpha*g;w=old+delta;rows.push({step,old,g,delta,w,loss:(w-3)**2});}return rows;}
+ function units(scale=1){if(![1,100].includes(scale))throw Error('请选择1或100倍尺度。');const x=2*scale,w=.5/scale,b=0,y=1,alpha=.01,s=w*x+b,p=sigmoid(s),ds=p-y,g=ds*x,delta=-alpha*g,nextW=w+delta,nextS=nextW*x+b;return{scale,x,w,b,y,alpha,s,p,ds,g,delta,nextW,nextS,scoreChange:nextS-s};}
+ function standardize(values=[2,4,6]){if(!Array.isArray(values)||!values.length||!values.every(Number.isFinite))throw Error('需要有限读数。');const mean=values.reduce((a,b)=>a+b,0)/values.length,variance=values.reduce((a,b)=>a+(b-mean)**2,0)/values.length,std=Math.sqrt(variance);return{values:[...values],mean,variance,std,normalized:values.map(v=>std===0?0:(v-mean)/std)};}
+ function relu(x=1,b=-3){if(!Number.isFinite(x)||x<0||x>5||![-3,1].includes(b))throw Error('需要0～5输入及本课偏置。');const w=1,v=1,c=0,y=1,z=w*x+b,h=Math.max(0,z),s=v*h+c,p=sigmoid(s),loss=Math.max(s,0)-y*s+Math.log1p(Math.exp(-Math.abs(s))),ds=p-y,gate=z>0?1:0,dz=ds*v*gate;return{x,w,b,v,c,y,z,h,s,p,loss,ds,gate,dz,gW:dz*x,gB:dz,gV:ds*h,gC:ds};}
+ function symmetry(different=false){const x=2,y=1,w=different?[.5,-.25]:[.5,.5],b=[1,1],v=[1,1],z=w.map((w,i)=>w*x+b[i]),h=z.map(v=>Math.max(0,v)),s=h.reduce((sum,h,i)=>sum+h*v[i],0),ds=sigmoid(s)-y,gW=z.map((z,i)=>ds*v[i]*(z>0?1:0)*x),gB=z.map((z,i)=>ds*v[i]*(z>0?1:0)),gV=h.map(h=>ds*h);return{x,y,w,b,v,z,h,s,ds,gW,gB,gV};}
+ return{snapshot,rates,trajectory,units,standardize,relu,symmetry};
+});

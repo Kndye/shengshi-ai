@@ -1,0 +1,92 @@
+.dt-workspace{color:#594566}
+.dt-workspace .dt-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.dt-workspace .dt-tabs button{white-space:normal}
+.dt-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.1fr) minmax(280px,1.1fr);gap:14px;align-items:start}
+.dt-layout>.lr-card{min-width:0;padding:16px}
+.dt-controls{grid-column:1;grid-row:1}
+.dt-plot-card{grid-column:2;grid-row:1}
+.dt-compute{grid-column:3;grid-row:1}
+.dt-wide{grid-column:1/-1}
+.dt-workspace .lr-card h3{font-size:15px;margin:0 0 12px}
+.dt-workspace .lr-card p{font-size:12px;line-height:1.85;margin:12px 0}
+.dt-workspace .lr-note{font-size:11px;color:#80698f;line-height:1.8}
+.dt-workspace .lr-field{font-size:12px;margin:13px 0}
+.dt-workspace select,.dt-workspace input{accent-color:#9476af}
+.dt-controls .primary-button,.dt-controls .secondary-button{width:100%;margin:5px 0;justify-content:center}
+.dt-controls .lr-field{display:grid;gap:7px}
+.dt-controls select{width:100%;min-height:36px;border:1px solid #dfd0ea;border-radius:8px;background:#fff;padding:7px;color:#765b89}
+.dt-controls hr{border:0;border-top:1px solid #e8ddef;margin:24px 0}
+.dt-checklist{padding:12px 12px 12px 29px;margin:12px 0;border-radius:10px;background:#f7f2fb;color:#876c9b;font-size:12px;line-height:2}
+.dt-workspace svg{display:block;width:100%;height:auto;background:#fdfbff;border-radius:10px}
+.dt-workspace #dtPlot{margin-top:12px;cursor:crosshair;touch-action:none}
+.dt-workspace [data-dt-point]{transition:opacity .2s ease}
+.dt-workspace [data-dt-point]:focus-visible{outline:none;stroke:#79559d;stroke-width:4}
+.dt-workspace #dtPlot [data-dt-drag]{cursor:ew-resize}
+.dt-workspace .lr-guide{flex-wrap:wrap}
+.dt-workspace .lr-guide-progress{max-width:175px;white-space:normal;line-height:1.7}
+.dt-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.dt-metrics>div{padding:10px;border-radius:9px;background:#f7f1fb;border:1px solid #e5d9ee}
+.dt-metrics span{display:block;font-size:11px;color:#89739a;line-height:1.5}
+.dt-metrics strong{display:block;margin-top:5px;font-size:18px;color:#795b91}
+.dt-result,.dt-split-reason{font-size:13px;line-height:1.9;padding:12px;background:#f5effa;border-radius:9px;color:#7e5a95}
+.dt-split-reason{border-left:3px solid #cda56b;background:#fcf7ee}
+.dt-bars{display:grid;gap:8px;margin:12px 0}
+.dt-bar{display:grid;grid-template-columns:90px 1fr 55px;align-items:center;gap:8px;font-size:11px;color:#806b8f}
+.dt-bar i{height:10px;border-radius:8px;background:#b895ca;display:block;transition:width .3s ease}
+.dt-bar:nth-child(2) i{background:#d2a36f}
+.dt-calculation{padding:10px;border-radius:8px;background:#f8f4fc;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.dt-baskets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.dt-basket{display:grid;gap:5px;border:1px solid #e7dbee;border-radius:9px;padding:10px;background:#fff;font-size:12px}
+.dt-basket b{font-size:12px;color:#795b91}
+.dt-basket small{font-size:10px;color:#967ca4}
+.dt-tree-heading{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dt-tree-heading .secondary-button{flex-shrink:0}
+.dt-tree{width:100%;min-width:0;padding:8px 0;color:#80698f}
+.dt-tree svg{width:100%;height:auto;overflow:visible}
+.dt-tree-link{fill:none;stroke:#cbb6dc;stroke-width:1.6}
+.dt-tree-link.on-path{stroke:#9365af;stroke-width:3}
+.dt-tree-answer{font-size:12px;fill:#91759f}
+.dt-node{cursor:pointer;outline:none}
+.dt-node rect{fill:#fff;stroke:#d7c4e5;stroke-width:1.5}
+.dt-node.leaf rect{fill:#f2faf4;stroke:#bfdac7}
+.dt-node.on-path rect{fill:#f1e7fa;stroke:#9365af;stroke-width:3}
+.dt-node[aria-pressed=true] rect{stroke:#bd9452;stroke-width:4}
+.dt-node:focus-visible rect{stroke:#8360a0;stroke-width:4}
+.dt-node[aria-disabled=true]{cursor:default}
+.dt-tree-title{fill:#6c4e80;font-size:14px;font-weight:600;pointer-events:none}
+.dt-tree-count{fill:#896a9c;font-size:12px;pointer-events:none}
+.dt-tree-dialog{width:calc(100vw - 40px);max-width:1800px;max-height:calc(100vh - 40px);padding:22px;border:1px solid #dfd0ea;border-radius:15px;background:#fdfbff;color:#765b89;box-sizing:border-box;overflow-y:auto}
+.dt-tree-dialog::backdrop{background:#30223c80}
+.dt-tree-dialog .dt-tree{padding:16px 0}
+.dt-tree-dialog h3{margin:0;color:#795b91}
+.dt-tree-dialog .lr-note{font-size:12px;color:#80698f;line-height:1.8}
+.dt-table{width:100%;border-collapse:collapse;font-size:11px;color:#765e83}
+.dt-table th,.dt-table td{padding:8px 6px;border-bottom:1px solid #eee6f3;text-align:left}
+.dt-table th{white-space:nowrap}
+.dt-table tr[data-selected=true]{background:#f3ecf8}
+.dt-table input{cursor:pointer}
+.dt-table button{font-size:11px}
+.dt-final-test{margin-top:22px;padding-top:20px;border-top:1px solid #e8ddef}
+.dt-path{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.dt-path span{padding:5px 8px;border-radius:8px;background:#f1ebf7;color:#79588e;font-size:11px}
+.dt-path span+span:before{content:'→ ';color:#ad8ac3}
+.dt-summary{background:linear-gradient(130deg,#faf6fd,#f2f8f3)}
+.dt-workspace .dt-tree-card{grid-column:1/-1;grid-row:auto}
+.dt-workspace[data-stage="1"] .dt-layout,.dt-workspace[data-stage="2"] .dt-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"controls controls" "plot tree" "compute compute" "compare compare" "summary summary"}
+.dt-workspace[data-stage="1"] .dt-controls,.dt-workspace[data-stage="2"] .dt-controls{grid-area:controls}
+.dt-workspace[data-stage="1"] .dt-plot-card,.dt-workspace[data-stage="2"] .dt-plot-card{grid-area:plot}
+.dt-workspace[data-stage="1"] .dt-tree-card,.dt-workspace[data-stage="2"] .dt-tree-card{grid-area:tree}
+.dt-workspace[data-stage="1"] .dt-compute,.dt-workspace[data-stage="2"] .dt-compute{grid-area:compute}
+.dt-workspace[data-stage="1"] #dtCompareCard,.dt-workspace[data-stage="2"] #dtCompareCard{grid-area:compare}
+.dt-workspace[data-stage="1"] .dt-summary,.dt-workspace[data-stage="2"] .dt-summary{grid-area:summary}
+.dt-workspace[data-stage="1"] .dt-controls section,.dt-workspace[data-stage="2"] .dt-controls section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;align-items:start}
+.dt-workspace[data-stage="1"] .dt-controls section>h3,.dt-workspace[data-stage="2"] .dt-controls section>h3,.dt-workspace[data-stage="1"] .dt-controls section>.np-eyebrow,.dt-workspace[data-stage="2"] .dt-controls section>.np-eyebrow,.dt-workspace[data-stage="1"] .dt-checklist,.dt-workspace[data-stage="2"] .dt-checklist,.dt-workspace[data-stage="1"] .dt-controls section>.lr-status,.dt-workspace[data-stage="2"] .dt-controls section>.lr-status{grid-column:1/-1}
+.dt-workspace[data-stage="1"] .dt-checklist,.dt-workspace[data-stage="2"] .dt-checklist{display:flex;flex-wrap:wrap;gap:4px 34px;margin:0 0 8px}
+.dt-workspace[data-stage="1"] .dt-controls .lr-field,.dt-workspace[data-stage="2"] .dt-controls .lr-field,.dt-workspace[data-stage="2"] .dt-advanced{margin:0}
+.dt-workspace[data-stage="1"] .dt-metrics,.dt-workspace[data-stage="2"] .dt-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dt-workspace[data-stage="1"] .dt-bars,.dt-workspace[data-stage="2"] .dt-bars{max-width:650px}
+@media(max-width:1199px){.dt-layout{grid-template-columns:minmax(220px,.86fr) minmax(0,1.12fr)}.dt-compute{grid-column:1/-1;grid-row:2}}
+@media(max-width:1100px){.dt-workspace .dt-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.dt-layout{grid-template-columns:minmax(0,1fr)}.dt-workspace .dt-controls{grid-column:1;grid-row:1}.dt-workspace .dt-plot-card{grid-column:1;grid-row:2}.dt-workspace .dt-compute{grid-column:1;grid-row:3}.dt-workspace .dt-tree-card{grid-column:1;grid-row:auto}.dt-workspace[data-stage="1"] .dt-layout,.dt-workspace[data-stage="2"] .dt-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"controls" "plot" "tree" "compute" "compare" "summary"}.dt-workspace[data-stage="1"] .dt-controls section,.dt-workspace[data-stage="2"] .dt-controls section{grid-template-columns:minmax(0,1fr)}.dt-workspace[data-stage="1"] .dt-metrics,.dt-workspace[data-stage="2"] .dt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dt-tree-dialog{padding:15px;width:calc(100vw - 20px)}}
+@media(max-width:650px){.dt-workspace .dt-tabs{grid-template-columns:1fr 1fr}.dt-workspace .lr-guide-progress{display:none}}
+@media(prefers-reduced-motion:reduce){.dt-bar i,.dt-workspace [data-dt-point]{transition:none}}
