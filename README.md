@@ -8,15 +8,16 @@
 
 你需要 Git 和项目负责人提供的原版 `省实AI便携版-Windows64.zip`。源码与模型分开发放：先将原版完整解压到仓库以外，找到同时包含 `manifest.json` 和 `runtime\python.exe` 的“知觉AI便携版”目录。除解压空间外，为开发副本另留约 4 GB。已配齐的电脑不用重复导入。
 
-克隆团队的私有仓库，或在协作包解压目录中执行以下命令（已有工作区从第三行开始，在项目根目录运行）：
+先请项目负责人把你的 GitHub 账号加入[团队私有仓库](https://github.com/xnftrone/shengshi-ai)，接受邀请后，在 PowerShell 执行（已有工作区从第三行开始，在项目根目录运行）：
 
 ```powershell
-git clone --origin snapshot --branch main .\shengshi-ai.bundle shengshi-ai
+git clone https://github.com/xnftrone/shengshi-ai.git
 cd shengshi-ai
 .\setup.cmd "D:\省实AI\省实AI便携版-Windows64\知觉AI便携版"
 .\dev.cmd
 ```
 
+- 如果使用离线协作包，把第一行改为 `git clone --origin snapshot --branch main .\shengshi-ai.bundle shengshi-ai`，后续同步见 [协作约定](CONTRIBUTING.md)。
 - 路径按实际情况替换；不是 ZIP 路径，也不是其上一级目录。原始包应来自项目组，脚本会使用其中的 Python。首次要逐个校验 19,547 个资源文件，可能需要数分钟，请等到出现 OK。已存在且一致的文件会跳过；遇到差异停止，不覆盖改动。
 - 访问 [开发版](http://127.0.0.1:8001/)；[健康检查](http://127.0.0.1:8001/api/health) 应显示正常。开发过程中保留终端，Ctrl+C 结束。端口冲突可用 `.\dev.cmd --port 8011`。修改后端后重启服务，修改静态资源后刷新浏览器。
 - 开发用 `dev.cmd`：数据单独保存在 `.local/data/`；原版 `启动网站.cmd` 默认使用 8000，数据规则不同。不要把开发版覆盖回便携版。127.0.0.1 仅限当前电脑。

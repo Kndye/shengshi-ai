@@ -18,7 +18,7 @@ git commit -m "fix(WEB-02): restore lesson anchors on reload"
 git push -u origin HEAD
 ```
 
-通过合并请求进入 main。若从离线包开始，`snapshot` 仅指向本地文件，不能当团队服务器。得到团队地址后用 `git remote add origin <团队仓库地址>` 配置，再 `git fetch origin` 对齐基线。仓库负责人应使用同一份历史初始化空远端，避免每人各自 git init。
+通过合并请求进入 main。若从离线包开始，`snapshot` 仅指向本地文件，不能当团队服务器。得到团队地址后用 `git remote add origin https://github.com/xnftrone/shengshi-ai.git` 配置，再 `git fetch origin` 对齐基线。仓库负责人应使用同一份历史初始化空远端，避免每人各自 git init。
 
 ## 暂无远端时
 
