@@ -6,6 +6,10 @@
 
 打开 Issue，先看有没有人留言认领，再说明你准备做什么。可自选实现、提新课题或建议调整范围。任务看目标和实际结果，不统一指定模型、框架、课表或人员。
 
+**[下载原版便携包 · Windows x64（1.97 GiB）](https://github.com/xnftrone/shengshi-ai/releases/download/portable-v1.86.43/shengshi-ai-portable-v1.86.43-windows-x64.zip)** · [版本说明与校验值](https://github.com/xnftrone/shengshi-ai/releases/tag/portable-v1.86.43)
+
+只想运行原版？解压后打开 `知觉AI便携版\启动网站.cmd`。参与当前版本开发请先克隆仓库，再按[本地开发](#本地开发)导入资源；只做静态预览无需下载原包。
+
 ## 从哪里开始
 
 - **模型选型**：[文本 #39](https://github.com/xnftrone/shengshi-ai/issues/39) · [图像理解 #40](https://github.com/xnftrone/shengshi-ai/issues/40) · [文生图 #41](https://github.com/xnftrone/shengshi-ai/issues/41)。原版配置只用于对照，选型看真实课程效果。
@@ -34,15 +38,30 @@ python scripts/preview.py
 
 ### 需要推理、样图、课内 Python 或训练（Windows x64）
 
-向项目组领取原版 `省实AI便携版-Windows64.zip`，放在仓库外。为资源预留约 4 GB。**两种方式任选一种**：
+先把 [Windows x64 原版 ZIP（1.97 GiB）](https://github.com/xnftrone/shengshi-ai/releases/download/portable-v1.86.43/shengshi-ai-portable-v1.86.43-windows-x64.zip) 下载到仓库以外，另留约 4 GB 给开发资源。已经导入过 v1.86.43 的同学无需重下。若从 [Release 页面](https://github.com/xnftrone/shengshi-ai/releases/tag/portable-v1.86.43) 进入，请选 `shengshi-ai-portable-v1.86.43-windows-x64.zip`，不要选 GitHub 自动生成的 Source code。
+
+**已装 Python 3.10+**：在仓库根目录运行以下命令，直接读 ZIP，无需解压。下面假设文件在默认下载目录，保存在其他地方时请替换路径。
 
 ```powershell
-# 已装 Python 3.10+：直接读原 ZIP，无需先解压
-.\setup.cmd "D:\省实AI便携版-Windows64.zip"
-
-# 没有系统 Python：先解压，用自带运行库。参数是包含 manifest.json 的目录
-.\setup.cmd "D:\省实AI便携版-Windows64\知觉AI便携版"
+.\setup.cmd "$env:USERPROFILE\Downloads\shengshi-ai-portable-v1.86.43-windows-x64.zip"
 ```
+
+**没有系统 Python**：先把 ZIP 解压到仓库外。假设解压到 `D:\portable`，用下面的命令从包含 `manifest.json` 的目录导入：
+
+```powershell
+.\setup.cmd "D:\portable\知觉AI便携版"
+```
+
+<details>
+<summary>可选：下载后校验 ZIP 的 SHA-256</summary>
+
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\shengshi-ai-portable-v1.86.43-windows-x64.zip" -Algorithm SHA256
+```
+
+应为 `b4af08b5529967674420ea4f36d772043a1ba5bcb8e2c65a8b183f4641fe6048`（大小写不影响比对）。原版文件名 `省实AI便携版-Windows64.zip` 与 Release 附件内容相同。
+
+</details>
 
 看到 `OK` 后运行 `.\dev.cmd`，访问 [开发版](http://127.0.0.1:8001/) 和 [健康检查](http://127.0.0.1:8001/api/health)。端口冲突用 `.\dev.cmd --port 8011`；Ctrl+C 停止。开发数据写入 `.local/data/`，不覆盖原版。
 
@@ -58,4 +77,4 @@ python scripts/preview.py
 | 推理与模型 | [任务清单](app/catalog.py)、[文本模型](app/llm.py)、[文本及 OCR](app/labs.py)、[视觉](app/inference.py)、[API](app/main.py) |
 | 数据和训练 | [数据集](app/dataset_library.py)、[工作坊](app/workshop.py)、[表格](app/tabular.py) |
 
-[原版源码标签](https://github.com/xnftrone/shengshi-ai/tree/portable-v1.86.43) · [原版实测与局限](docs/实测报告.md) · [第三方说明](THIRD_PARTY.md)。Git 仓库不是完整安装包；模型、运行库、私人材料和凭据不随公开源码分发。
+[原版源码标签](https://github.com/xnftrone/shengshi-ai/tree/portable-v1.86.43) · [原版实测与局限](docs/实测报告.md) · [第三方说明](THIRD_PARTY.md)。Git 克隆仅包含源码和项目文档，原版模型、运行库和配套素材通过 Release 附件单独分发。
