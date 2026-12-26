@@ -2,13 +2,17 @@
 
 面向高中生的本地 AI 教学网站。用一个能亲手操作、核对和解释的实验，讲清一个 AI 概念。此仓库基于 Windows 便携版 **v1.86.43**。目前保留原版 48 个体验入口、4 个系列共 72 个课程单元、数据集和训练工作坊。新版 24 节精品课和独立文生图组件仍在规划中。
 
-**先看 [实测报告](docs/实测报告.md) → [认领一个任务](docs/任务看板.md) → [提交改动](CONTRIBUTING.md)。**
+## 本周做什么
+
+先看 [7 天任务看板](docs/任务看板.md)，再到 [GitHub 里程碑](https://github.com/xnftrone/shengshi-ai/milestone/1) 点开一单认领。24 节课优先复用原实验，开发重点是课程导航、可核算的 Transformer 演示、按课程调用模型和真实生图。D5 接齐功能，D6 全量复测，D7 打包后统一展示。这里是计划，不是已交付清单。
+
+**第一天先打通** [课程入口 #1](https://github.com/xnftrone/shengshi-ai/issues/1)、[章节定位 #2](https://github.com/xnftrone/shengshi-ai/issues/2)、[真实出图 #5](https://github.com/xnftrone/shengshi-ai/issues/5)。其余任务按前置关系推进。原版问题见[实测报告](docs/实测报告.md)，提交方式见[协作约定](CONTRIBUTING.md)。
 
 ## 从零开始（Windows x64）
 
 你需要 Git 和项目负责人提供的原版 `省实AI便携版-Windows64.zip`。源码与模型分开发放：先将原版完整解压到仓库以外，找到同时包含 `manifest.json` 和 `runtime\python.exe` 的“知觉AI便携版”目录。除解压空间外，为开发副本另留约 4 GB。已配齐的电脑不用重复导入。
 
-先请项目负责人把你的 GitHub 账号加入[团队私有仓库](https://github.com/xnftrone/shengshi-ai)，接受邀请后，在 PowerShell 执行（已有工作区从第三行开始，在项目根目录运行）：
+[项目仓库](https://github.com/xnftrone/shengshi-ai)公开期间可以直接克隆。准备贡献代码但没有写入权限？先 Fork，克隆时把下方的 `xnftrone` 替换为自己的 GitHub 用户名。在 PowerShell 执行（已有工作区从第三行开始）：
 
 ```powershell
 git clone https://github.com/xnftrone/shengshi-ai.git
@@ -55,5 +59,5 @@ node tests/check_js.cjs
 ## 基线与边界
 
 - `portable-v1.86.43` 标签保存从便携版提取的 479 个源码与文档文件，不是完整分发安装包。新开发只在分支上进行。此前独立设计稿不是已实现功能。
-- 这是内部协作起点，未自动开放源码或授予第三方素材再分发许可。原有视觉权重的来源和许可待核对。代码可在团队内部按授权提供，运行库、模型、原始图片、录音、学生工作或密钥不要推到远端。
+- 仓库公开可见不代表项目素材和模型获得了再分发许可。原有视觉权重的来源和许可待核对。代码可在团队内部按授权提供，运行库、模型、原始图片、录音、学生工作或密钥不要推到远端。
 - 这里只整理开发与验证流程，不表示共享服务器、账号系统、模型升级或校内压测已完成。
